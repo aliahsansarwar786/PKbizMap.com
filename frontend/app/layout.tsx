@@ -52,6 +52,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta
+          name="impact-site-verification"
+          {...({ value: '57c987cc-1ce8-47f5-a7e4-2820d8dafeb9' } as Record<string, string>)}
+        />
         <link rel="preload" as="image" href="/hero-bg.jpg" />
       </head>
       <body className={inter.className} suppressHydrationWarning>
