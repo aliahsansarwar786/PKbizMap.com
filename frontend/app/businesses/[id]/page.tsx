@@ -14,21 +14,10 @@ import {
 } from '@/lib/slugify';
 import { fetchLandingBusinesses } from '@/lib/landingData';
 import { SEO_KEYWORDS } from '@/lib/seoKeywords';
+import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
 
 interface BusinessDetailPageProps {
   params: Promise<{ id: string }>;
-}
-
-function decodeHtmlEntities(str: string): string {
-  if (!str) return '';
-  return str
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(Number(dec)))
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
 }
 
 function cutAtWordBoundary(str: string, maxLen: number): string {

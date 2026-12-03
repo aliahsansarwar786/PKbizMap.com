@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { claimAPI } from '@/lib/api';
+import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
 import toast from 'react-hot-toast';
 import {
   ShieldCheck,
@@ -139,13 +140,13 @@ function ClaimVerifyContent() {
             You now own this listing!
           </h1>
           <p className="text-gray-600 text-sm sm:text-base mb-6 leading-relaxed">
-            Ownership of <strong className="text-gray-900">{completedBusiness.title}</strong> has been successfully verified and attached to your account (<span className="text-blue-600 font-medium">{user?.email}</span>).
+            Ownership of <strong className="text-gray-900">{decodeHtmlEntities(completedBusiness.title)}</strong> has been successfully verified and attached to your account (<span className="text-blue-600 font-medium">{user?.email}</span>).
           </p>
 
           <div className="p-4 bg-slate-50 rounded-xl border border-gray-100 text-left mb-8 space-y-1.5 text-xs text-gray-600">
             <div className="flex items-center gap-2">
               <Building size={14} className="text-blue-600 shrink-0" />
-              <span><strong>Business:</strong> {completedBusiness.title}</span>
+              <span><strong>Business:</strong> {decodeHtmlEntities(completedBusiness.title)}</span>
             </div>
             {completedBusiness.category && (
               <div className="flex items-center gap-2">
@@ -258,7 +259,7 @@ function ClaimVerifyContent() {
                 ✓ Ownership Code Verified
               </span>
               <h2 className="text-xl font-bold text-gray-900 mt-1">
-                {claimData.business?.title}
+                {decodeHtmlEntities(claimData.business?.title)}
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">
                 Verified for claimant: <strong className="text-gray-800">{claimData.claimantName}</strong>
@@ -290,7 +291,7 @@ function ClaimVerifyContent() {
                   Your request has been received. The website owner will verify your claim and contact you — ownership is transferred only after approval.
                 </p>
                 <div className="p-3.5 bg-white/80 rounded-xl border border-amber-200/60 text-xs text-gray-600 max-w-sm mx-auto text-left space-y-1">
-                  <div><strong>Business:</strong> {claimData.business?.title}</div>
+                  <div><strong>Business:</strong> {decodeHtmlEntities(claimData.business?.title)}</div>
                   <div><strong>Claimant:</strong> {claimData.claimantName}</div>
                   <div><strong>Verification Email:</strong> {claimData.chosenEmail}</div>
                   <div><strong>Status:</strong> <span className="text-amber-700 font-semibold">Under Owner Review</span></div>

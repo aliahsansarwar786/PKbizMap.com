@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { businessAPI } from '@/lib/api';
+import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
 
 export default function TopListingsMarquee() {
   const [businesses, setBusinesses] = useState([]);
@@ -50,7 +51,8 @@ export default function TopListingsMarquee() {
           style={{ width: 'max-content' }}
         >
           {businesses.map((biz, idx) => {
-            const img = biz.images?.[0]?.url || `https://ui-avatars.com/api/?name=${encodeURIComponent(biz.title)}&background=2563eb&color=fff`;
+            const decodedTitle = decodeHtmlEntities(biz.title);
+            const img = biz.images?.[0]?.url || `https://ui-avatars.com/api/?name=${encodeURIComponent(decodedTitle)}&background=2563eb&color=fff`;
             return (
               <Link 
                 key={`${biz._id}-${idx}`}
@@ -60,14 +62,14 @@ export default function TopListingsMarquee() {
                 <div className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0" style={{ background: '#f3f4f6' }}>
                   <Image
                     src={img}
-                    alt={`${biz.title} — ${biz.category || 'Business'}${biz.address?.city ? ` in ${biz.address.city}` : ''}`}
+                    alt={`${decodedTitle} — ${biz.category || 'Business'}${biz.address?.city ? ` in ${biz.address.city}` : ''}`}
                     width={56}
                     height={56}
                     className="object-cover w-full h-full"
                   />
                 </div>
                 <div className="flex flex-col overflow-hidden text-left">
-                  <h3 className="font-semibold text-gray-800 text-sm truncate">{biz.title}</h3>
+                  <h3 className="font-semibold text-gray-800 text-sm truncate">{decodedTitle}</h3>
                   <p className="text-xs text-gray-500 truncate mt-0.5">
                     {[biz.address?.city, biz.category].filter(Boolean).join(' · ')}
                   </p>

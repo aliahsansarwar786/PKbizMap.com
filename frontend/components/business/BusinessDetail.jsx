@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { businessAPI, reviewAPI } from '@/lib/api';
 import { normalizeHttpUrl } from '@/lib/safeUrl';
+import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
 import BusinessCard, { StarRating } from './BusinessCard';
 import ClaimBusinessModal from './ClaimBusinessModal';
 import toast from 'react-hot-toast';
@@ -311,9 +312,11 @@ export default function BusinessDetail({ id }) {
     );
   }
 
+  const decodedTitle = decodeHtmlEntities(business.title);
+  const decodedDescription = decodeHtmlEntities(business.description);
   const allImages = business.images?.length > 0 ? business.images : [];
   const displayImage = allImages[activeImage]?.url ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(business.title)}&background=2563eb&color=fff&size=800&bold=true&format=png`;
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(decodedTitle)}&background=2563eb&color=fff&size=800&bold=true&format=png`;
 
   const isOwner = user?._id && business.owner?._id && user._id === business.owner._id;
   const isClaimed = Boolean(business.isClaimed || business.claimed);
@@ -353,10 +356,10 @@ export default function BusinessDetail({ id }) {
             )}
             <li
               className="text-gray-700 font-medium truncate max-w-[200px] sm:max-w-xs md:max-w-md lg:max-w-lg"
-              title={business.title}
+              title={decodedTitle}
               aria-current="page"
             >
-              {business.title}
+              {decodedTitle}
             </li>
           </ol>
         </nav>
@@ -382,7 +385,7 @@ export default function BusinessDetail({ id }) {
                 <div className="relative w-full h-full flex items-center justify-center">
                   <Image
                     src={displayImage}
-                    alt={`${business.title} — ${business.category || 'Business'}${business.address?.city ? ` in ${business.address.city}` : ''}`}
+                    alt={`${decodedTitle} — ${business.category || 'Business'}${business.address?.city ? ` in ${business.address.city}` : ''}`}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 66vw, 800px"
                     className="object-contain p-2 max-h-[250px] drop-shadow-2xs"
@@ -408,7 +411,7 @@ export default function BusinessDetail({ id }) {
                     >
                       <Image
                         src={img.url}
-                        alt={`${business.title} thumbnail ${i + 1}`}
+                        alt={`${decodedTitle} thumbnail ${i + 1}`}
                         width={56}
                         height={56}
                         className="object-contain w-full h-full"
@@ -444,7 +447,7 @@ export default function BusinessDetail({ id }) {
                   </div>
 
                   <p className="break-words" style={{ fontSize: '1.625rem', fontWeight: 700, color: '#1f2937' }}>
-                    {business.title}
+                    {decodedTitle}
                   </p>
 
                   <div className="flex items-center gap-2 mt-2">
@@ -476,7 +479,7 @@ export default function BusinessDetail({ id }) {
                 About This Business
               </h2>
               <p className="break-words" style={{ color: '#4b5563', lineHeight: 1.7, whiteSpace: 'pre-line', wordBreak: 'break-word', marginBottom: '1.5rem' }}>
-                {business.description}
+                {decodedDescription}
               </p>
 
               {business.address && (business.address.street || business.address.city) && (
@@ -494,7 +497,7 @@ export default function BusinessDetail({ id }) {
                       marginHeight="0"
                       marginWidth="0"
                       src={`https://maps.google.com/maps?q=${encodeURIComponent([business.address.street, business.address.city, business.address.zipCode].filter(Boolean).join(', '))}&t=&z=14&ie=UTF8&iwloc=&output=embed`}
-                      title={`${business.title} Location`}
+                      title={`${decodedTitle} Location`}
                       style={{ filter: 'contrast(1.05)' }}
                     ></iframe>
                   </div>
@@ -684,7 +687,7 @@ export default function BusinessDetail({ id }) {
               {business.whatsapp && (
                 <a
                   href={`https://wa.me/${business.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
-                    `Hi, I found ${business.title} on BizPrimeHub and would like to inquire about your services.`
+                    `Hi, I found ${decodedTitle} on BizPrimeHub and would like to inquire about your services.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/contexts/AuthContext';
 import { businessAPI } from '@/lib/api';
+import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
 import toast from 'react-hot-toast';
 import {
   Building2, PlusCircle, CheckCircle2, Clock, XCircle,
@@ -204,14 +205,16 @@ export default function DashboardClient() {
             </div>
           ) : (
             <div className="divide-y" style={{ '--tw-divide-color': '#f3f4f6' }}>
-              {businesses.map((business) => (
+              {businesses.map((business) => {
+                const decodedTitle = decodeHtmlEntities(business.title);
+                return (
                 <div key={business._id} className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3.5 sm:p-4 hover:bg-gray-50 transition-colors">
                   {/* Image */}
                   <div className="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0" style={{ background: '#f3f4f6' }}>
                     {business.images?.[0]?.url ? (
                       <Image
                         src={business.images[0].url}
-                        alt={business.title}
+                        alt={decodedTitle}
                         width={48}
                         height={48}
                         className="object-cover w-full h-full"
@@ -226,7 +229,7 @@ export default function DashboardClient() {
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <p style={{ fontWeight: 600, fontSize: '0.875rem', color: '#1f2937' }} className="truncate">
-                      {business.title}
+                      {decodedTitle}
                     </p>
                     <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                       <span className="badge badge-gray" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
@@ -250,7 +253,7 @@ export default function DashboardClient() {
                       <Link
                         href={`/businesses/${business.slug || business._id}`}
                         className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-                        aria-label={`View ${business.title}`}
+                        aria-label={`View ${decodedTitle}`}
                         style={{ color: '#6b7280' }}
                       >
                         <Eye size={16} />
@@ -259,22 +262,23 @@ export default function DashboardClient() {
                     <Link
                       href={`/dashboard/businesses/${business._id}`}
                       className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-                      aria-label={`Edit ${business.title}`}
+                      aria-label={`Edit ${decodedTitle}`}
                       style={{ color: '#6b7280' }}
                     >
                       <Edit3 size={16} />
                     </Link>
                     <button
-                      onClick={() => handleDelete(business._id, business.title)}
+                      onClick={() => handleDelete(business._id, decodedTitle)}
                       className="p-2 rounded-lg hover:bg-red-50 transition-colors"
-                      aria-label={`Delete ${business.title}`}
+                      aria-label={`Delete ${decodedTitle}`}
                       style={{ color: '#dc2626' }}
                     >
                       <Trash2 size={16} />
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

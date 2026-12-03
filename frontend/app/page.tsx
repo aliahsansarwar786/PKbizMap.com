@@ -43,6 +43,7 @@ import {
 import { CATEGORIES } from '@/data/categories';
 import { getCategorySlug, getCountrySlug, getCitySlug } from '@/lib/slugify';
 import { fetchBusinessSummary } from '@/lib/landingData';
+import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
 
 const HOW_IT_WORKS = [
   {
@@ -453,17 +454,20 @@ export default async function HomePage() {
                   </span>
                 </h3>
                 <ul className="space-y-2">
-                  {recentBusinesses.map((b: any) => (
-                    <li key={b._id || b.slug}>
-                      <Link
-                        href={`/businesses/${b.slug || b._id}`}
-                        className="text-xs sm:text-sm text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 px-2.5 py-1.5 rounded-lg transition-colors block truncate"
-                        title={b.title}
-                      >
-                        {b.title}
-                      </Link>
-                    </li>
-                  ))}
+                  {recentBusinesses.map((b: any) => {
+                    const decodedTitle = decodeHtmlEntities(b.title);
+                    return (
+                      <li key={b._id || b.slug}>
+                        <Link
+                          href={`/businesses/${b.slug || b._id}`}
+                          className="text-xs sm:text-sm text-slate-700 hover:text-blue-600 hover:bg-blue-50/60 px-2.5 py-1.5 rounded-lg transition-colors block truncate"
+                          title={decodedTitle}
+                        >
+                          {decodedTitle}
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             </div>

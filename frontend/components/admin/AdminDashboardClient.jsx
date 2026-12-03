@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/contexts/AuthContext';
 import { adminAPI } from '@/lib/api';
+import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
 import toast from 'react-hot-toast';
 import {
   Users, Building2, Clock, CheckCircle2, Star,
@@ -843,7 +844,7 @@ export default function AdminDashboardClient() {
   const handleApproveClaim = async (claim) => {
     if (
       !confirm(
-        `Are you sure you want to APPROVE the claim for "${claim.business?.title || 'this business'}"?\n\nThis will transfer ownership to ${claim.chosenEmail}.`
+        `Are you sure you want to APPROVE the claim for "${decodeHtmlEntities(claim.business?.title) || 'this business'}"?\n\nThis will transfer ownership to ${claim.chosenEmail}.`
       )
     ) {
       return;
@@ -866,7 +867,7 @@ export default function AdminDashboardClient() {
   const handleRejectClaim = async (claim) => {
     if (
       !confirm(
-        `Are you sure you want to REJECT the claim for "${claim.business?.title || 'this business'}"?`
+        `Are you sure you want to REJECT the claim for "${decodeHtmlEntities(claim.business?.title) || 'this business'}"?`
       )
     ) {
       return;
@@ -3215,7 +3216,7 @@ export default function AdminDashboardClient() {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <p style={{ fontWeight: 600, fontSize: '0.9375rem', color: '#1f2937' }} className="truncate">
-                                {biz.title}
+                                {decodeHtmlEntities(biz.title)}
                               </p>
                               {biz.isApproved ? (
                                 <span className="badge badge-green" style={{ fontSize: '0.7rem', padding: '2px 6px' }}>Approved</span>
@@ -3357,7 +3358,7 @@ export default function AdminDashboardClient() {
                               }}
                               className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors min-h-[40px]"
                               style={{ background: '#ecfdf5', color: '#065f46', border: '1px solid #6ee7b7', cursor: 'pointer' }}
-                              aria-label={`View payment receipt for ${biz.title}`}
+                              aria-label={`View payment receipt for ${decodeHtmlEntities(biz.title)}`}
                               title="View Payment Screenshot"
                             >
                               <Eye size={14} /> View Screenshot
@@ -3390,13 +3391,13 @@ export default function AdminDashboardClient() {
                                     : 'bg-green-50 text-green-800 border-green-200 hover:bg-green-100 cursor-pointer shadow-2xs'
                                 }`}
                                 style={{ border: '1px solid' }}
-                                aria-label={`Approve ${biz.title}`}
+                                aria-label={`Approve ${decodeHtmlEntities(biz.title)}`}
                                 title={
                                   isOwnerSpam
                                     ? 'Cannot approve: Owner flagged as spam'
                                     : receiptMissing
                                     ? 'Receipt Missing - Do NOT Approve'
-                                    : `Approve ${biz.title}`
+                                    : `Approve ${decodeHtmlEntities(biz.title)}`
                                 }
                               >
                                 <Check size={14} /> Approve
@@ -3408,7 +3409,7 @@ export default function AdminDashboardClient() {
                               onClick={() => handleReject(biz._id)}
                               className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors min-h-[40px]"
                               style={{ background: '#fef2f2', color: '#991b1b', border: '1px solid #fecaca', cursor: 'pointer' }}
-                              aria-label={`Reject ${biz.title}`}
+                              aria-label={`Reject ${decodeHtmlEntities(biz.title)}`}
                             >
                               <X size={14} /> Reject
                             </button>
@@ -3418,7 +3419,7 @@ export default function AdminDashboardClient() {
                               type="button"
                               onClick={() => setEditingBusiness(biz)}
                               className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors border border-blue-200 cursor-pointer min-h-[40px]"
-                              aria-label={`Edit ${biz.title}`}
+                              aria-label={`Edit ${decodeHtmlEntities(biz.title)}`}
                               title="Edit Business Details (Admin)"
                             >
                               <Edit3 size={14} /> Edit
@@ -3432,7 +3433,7 @@ export default function AdminDashboardClient() {
                                 onClick={() => handleUnspamUser(biz)}
                                 disabled={unspamLoadingId === (biz.owner._id || biz.owner)}
                                 className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 transition-colors border border-emerald-200 cursor-pointer min-h-[40px]"
-                                aria-label={`Un-spam owner of ${biz.title}`}
+                                aria-label={`Un-spam owner of ${decodeHtmlEntities(biz.title)}`}
                                 title="Un-spam User & Restore Listings"
                               >
                                 <ShieldCheck size={14} />
@@ -3443,7 +3444,7 @@ export default function AdminDashboardClient() {
                                 type="button"
                                 onClick={() => handleOpenSpamModal(biz)}
                                 className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition-colors border border-rose-200 cursor-pointer min-h-[40px]"
-                                aria-label={`Flag owner of ${biz.title} as spam`}
+                                aria-label={`Flag owner of ${decodeHtmlEntities(biz.title)} as spam`}
                                 title="Flag User as Spam"
                               >
                                 <AlertTriangle size={14} />
@@ -3454,7 +3455,7 @@ export default function AdminDashboardClient() {
                           <Link
                             href={biz.isApproved ? `/businesses/${biz.slug || biz._id}` : '#'}
                             className={`p-2.5 rounded-lg transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center ${!biz.isApproved ? 'opacity-30 cursor-not-allowed' : 'hover:bg-gray-200 text-gray-600'}`}
-                            aria-label={`View ${biz.title}`}
+                            aria-label={`View ${decodeHtmlEntities(biz.title)}`}
                             onClick={(e) => !biz.isApproved && e.preventDefault()}
                             title="View Business on Site"
                           >
@@ -3462,10 +3463,10 @@ export default function AdminDashboardClient() {
                           </Link>
                           {(isSuperAdmin || perms.canDeleteListings) && (
                             <button
-                              onClick={() => handleDeleteBusiness(biz._id, biz.title)}
+                              onClick={() => handleDeleteBusiness(biz._id, decodeHtmlEntities(biz.title))}
                               className="p-2.5 rounded-lg hover:bg-red-50 text-red-600 transition-colors min-h-[40px] min-w-[40px] flex items-center justify-center cursor-pointer"
                               style={{ background: 'none', border: 'none' }}
-                              aria-label={`Delete ${biz.title}`}
+                              aria-label={`Delete ${decodeHtmlEntities(biz.title)}`}
                               title="Delete Business"
                             >
                               <Trash2 size={16} />
@@ -3724,7 +3725,7 @@ export default function AdminDashboardClient() {
                         <div className="flex-1 min-w-0 space-y-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-bold text-gray-900 text-sm">
-                              {r.business?.title || 'Business'}
+                              {decodeHtmlEntities(r.business?.title) || 'Business'}
                             </span>
                             <div className="flex items-center gap-1 text-amber-500 text-xs font-bold">
                               <Star size={13} fill="currentColor" />
@@ -3744,7 +3745,7 @@ export default function AdminDashboardClient() {
                         {(isSuperAdmin || perms.canModerateReviews) && (
                           <button
                             type="button"
-                            onClick={() => handleDeleteReview(r._id, r.business?.title)}
+                            onClick={() => handleDeleteReview(r._id, decodeHtmlEntities(r.business?.title))}
                             className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 transition-colors border border-red-200 self-start sm:self-start cursor-pointer font-medium min-h-[40px]"
                             title="Delete this review permanently"
                           >
@@ -5314,7 +5315,7 @@ export default function AdminDashboardClient() {
                                   rel="noopener noreferrer"
                                   className="text-blue-600 hover:underline flex items-center gap-1 font-bold"
                                 >
-                                  {claim.business.title} <ExternalLink size={12} />
+                                  {decodeHtmlEntities(claim.business.title)} <ExternalLink size={12} />
                                 </Link>
                               ) : (
                                 <span className="text-gray-400 italic">Deleted Business</span>
@@ -5508,7 +5509,7 @@ export default function AdminDashboardClient() {
                   Raast Payment Screenshot
                 </h3>
                 <p style={{ fontSize: '0.8125rem', color: '#6b7280' }}>
-                  {selectedReceiptBiz.title} • Fee: {selectedReceiptBiz.address?.country === 'UAE' ? 'AED ' : selectedReceiptBiz.address?.country === 'USA' ? '$' : 'Rs. '}{selectedReceiptBiz.paymentAmount || 500} • Status: <span className="capitalize font-semibold text-gray-800">{selectedReceiptBiz.paymentStatus || 'pending'}</span>
+                  {decodeHtmlEntities(selectedReceiptBiz.title)} • Fee: {selectedReceiptBiz.address?.country === 'UAE' ? 'AED ' : selectedReceiptBiz.address?.country === 'USA' ? '$' : 'Rs. '}{selectedReceiptBiz.paymentAmount || 500} • Status: <span className="capitalize font-semibold text-gray-800">{selectedReceiptBiz.paymentStatus || 'pending'}</span>
                 </p>
               </div>
               <button
@@ -5528,7 +5529,7 @@ export default function AdminDashboardClient() {
                 <div className="relative max-w-full rounded-xl overflow-hidden shadow-sm border border-gray-200">
                   <img
                     src={selectedReceiptBiz.paymentReceipt.url}
-                    alt={`Payment screenshot for ${selectedReceiptBiz.title}`}
+                    alt={`Payment screenshot for ${decodeHtmlEntities(selectedReceiptBiz.title)}`}
                     className="max-h-[55vh] w-auto max-w-full object-contain mx-auto"
                   />
                 </div>
@@ -5669,7 +5670,7 @@ export default function AdminDashboardClient() {
               <div className="flex items-center gap-2">
                 <Edit3 size={18} className="text-blue-600" />
                 <h3 style={{ fontSize: '1.125rem', fontWeight: 700, color: '#111827' }}>
-                  Edit Business: {editingBusiness.title}
+                  Edit Business: {decodeHtmlEntities(editingBusiness.title)}
                 </h3>
               </div>
               <button

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { MapPin, Phone, ChevronRight, BadgeCheck } from 'lucide-react';
+import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
 
 // WhatsApp SVG Icon
 function WhatsAppIcon({ size = 14, className = '' }) {
@@ -76,8 +77,10 @@ export function StarRating({ rating = 0, count = 0, size = 14 }) {
 
 // Reference-style Business Card
 export default function BusinessCard({ business }) {
+  const decodedTitle = decodeHtmlEntities(business.title);
+  const decodedDescription = decodeHtmlEntities(business.description);
   const firstImage = business.images?.[0]?.url;
-  const defaultImage = `https://ui-avatars.com/api/?name=${encodeURIComponent(business.title)}&background=0ea5e9&color=fff&size=400&bold=true&format=png`;
+  const defaultImage = `https://ui-avatars.com/api/?name=${encodeURIComponent(decodedTitle)}&background=0ea5e9&color=fff&size=400&bold=true&format=png`;
 
   const rating = business.rating ?? business.averageRating ?? 0;
   const reviewCount = business.reviewCount ?? 0;
@@ -90,7 +93,7 @@ export default function BusinessCard({ business }) {
   const phoneHref = rawPhone.trim() ? `tel:${rawPhone.trim()}` : null;
   const whatsappTarget = cleanPhone || (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '923106131361');
   const whatsappHref = `https://wa.me/${whatsappTarget}?text=${encodeURIComponent(
-    `Hi, I found ${business.title} on BizPrimeHub and would like to inquire about your services.`
+    `Hi, I found ${decodedTitle} on BizPrimeHub and would like to inquire about your services.`
   )}`;
 
   const detailUrl = `/businesses/${business.slug || business._id}`;
@@ -105,7 +108,7 @@ export default function BusinessCard({ business }) {
       >
         <Image
           src={firstImage || defaultImage}
-          alt={`${business.title} — ${business.category || 'Business'}${cityName ? ` in ${cityName}` : ''}`}
+          alt={`${decodedTitle} — ${business.category || 'Business'}${cityName ? ` in ${cityName}` : ''}`}
           fill
           className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -136,7 +139,7 @@ export default function BusinessCard({ business }) {
         <div className="flex items-start justify-between gap-3 mb-1.5">
           <h2 className="font-bold text-lg text-slate-900 leading-tight line-clamp-1 group-hover:text-blue-600 transition-colors">
             <Link href={detailUrl} className="hover:text-blue-600 transition-colors">
-              {business.title}
+              {decodedTitle}
             </Link>
           </h2>
           <BadgeCheck className="w-5 h-5 text-blue-500 shrink-0" />
@@ -157,7 +160,7 @@ export default function BusinessCard({ business }) {
 
         {/* Description */}
         <p className="text-sm text-slate-500 leading-relaxed line-clamp-2 mb-5 flex-1">
-          {business.description || 'No description available for this business.'}
+          {decodedDescription || 'No description available for this business.'}
         </p>
 
         {/* Action Buttons: WhatsApp / Call / View Details */}
@@ -169,7 +172,7 @@ export default function BusinessCard({ business }) {
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/80 hover:border-emerald-600 transition-colors duration-200 min-h-[44px]"
-              aria-label={`Chat on WhatsApp with ${business.title}`}
+              aria-label={`Chat on WhatsApp with ${decodedTitle}`}
             >
               <WhatsAppIcon size={14} />
               <span>WhatsApp</span>
@@ -180,7 +183,7 @@ export default function BusinessCard({ business }) {
               <a
                 href={phoneHref}
                 className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200/80 hover:border-blue-600 transition-colors duration-200 min-h-[44px]"
-                aria-label={`Call ${business.title}`}
+                aria-label={`Call ${decodedTitle}`}
               >
                 <Phone size={13} />
                 <span>Call</span>

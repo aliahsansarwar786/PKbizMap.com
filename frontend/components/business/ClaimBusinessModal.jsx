@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { claimAPI } from '@/lib/api';
+import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
 import toast from 'react-hot-toast';
 import { X, ShieldCheck, Mail, Phone, User, CheckCircle2, ArrowRight, AlertCircle } from 'lucide-react';
 
@@ -95,7 +96,7 @@ export default function ClaimBusinessModal({ business, isOpen, onClose }) {
                 Claim This Business
               </h3>
               <p className="text-xs text-gray-500 font-medium truncate max-w-xs sm:max-w-sm">
-                {business.title}
+                {decodeHtmlEntities(business.title)}
               </p>
             </div>
           </div>
