@@ -168,9 +168,15 @@ export async function generateMetadata({ params }: BusinessDetailPageProps): Pro
   const defaultOgImage = 'https://www.bizprimehub.com/og-default.jpg';
   const ogImage = business.images?.[0]?.url || defaultOgImage;
 
+  const trimmedDescription = decodeHtmlEntities(business.description || '').trim();
+  const hasPhone = Boolean((business.phone || '').trim());
+  const hasWebsite = Boolean((business.website || '').trim());
+  const isThinListing = trimmedDescription.length < 50 && !hasPhone && !hasWebsite;
+
   return {
     title: baseTitle,
     description,
+    ...(isThinListing ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: canonicalUrl,
     },
