@@ -22,7 +22,6 @@ export const metadata: Metadata = {
   },
   description:
     'Discover and connect with trusted local businesses. Browse by category, location, and ratings.',
-  keywords: ['business directory', 'local businesses', 'find businesses', 'business listings'],
   authors: [{ name: 'BizPrimeHub' }],
   openGraph: {
     title: 'BizPrimeHub - Find Local Businesses',

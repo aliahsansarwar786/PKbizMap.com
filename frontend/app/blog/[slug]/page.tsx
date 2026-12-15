@@ -33,7 +33,6 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   return {
     title: post.metaTitle,
     description: post.metaDescription,
-    keywords: post.keywords,
     alternates: {
       canonical: postUrl,
     },

@@ -20,6 +20,16 @@ interface BusinessDetailPageProps {
   params: Promise<{ id: string }>;
 }
 
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function containsTerm(haystack: string, term: string): boolean {
+  if (!haystack || !term) return false;
+  const regex = new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegExp(term)}(?:$|[^\\p{L}\\p{N}])`, 'iu');
+  return regex.test(haystack);
+}
+
 function cutAtWordBoundary(str: string, maxLen: number): string {
   if (str.length <= maxLen) return str;
   const sub = str.slice(0, maxLen + 1);
@@ -90,34 +100,33 @@ export async function generateMetadata({ params }: BusinessDetailPageProps): Pro
   const mainKeyword = seoEntry?.main;
   const applySeo = Boolean(seoEntry && mainKeyword && !name.toLowerCase().includes(mainKeyword.toLowerCase()));
 
-  const nameContainsCity = Boolean(city && name.toLowerCase().includes(city.toLowerCase()));
-  const inCity = city && !nameContainsCity ? ` in ${city}` : '';
-
-  let baseTitle = '';
+  let prefix = '';
   if (applySeo && mainKeyword) {
     const candSeo = `${mainKeyword} — ${name}`;
     if (candSeo.length <= 46) {
-      baseTitle = candSeo;
+      prefix = candSeo;
     } else if (mainKeyword.length <= 46) {
-      baseTitle = mainKeyword;
+      prefix = mainKeyword;
     } else {
-      baseTitle = cutAtWordBoundary(mainKeyword, 46);
+      prefix = cutAtWordBoundary(mainKeyword, 46);
     }
   } else {
-    const candA = `${name} — ${category}${inCity}`;
-    const candB = `${name}${inCity}`;
-    const candC = `${name} — ${category}`;
-    const candD = cutAtWordBoundary(name, 46);
-
-    baseTitle = candD;
-    if (candA.length <= 46) {
-      baseTitle = candA;
-    } else if (candB.length <= 46) {
-      baseTitle = candB;
-    } else if (candC.length <= 46) {
-      baseTitle = candC;
-    }
+    prefix = name;
   }
+
+  const hasCategory = Boolean(category && containsTerm(prefix, category));
+  const hasCity = Boolean(city && containsTerm(prefix, city));
+
+  let titleSuffix = '';
+  if (!hasCategory && category && !hasCity && city) {
+    titleSuffix = ` — ${category} in ${city}`;
+  } else if (!hasCategory && category) {
+    titleSuffix = ` — ${category}`;
+  } else if (!hasCity && city) {
+    titleSuffix = ` in ${city}`;
+  }
+
+  const baseTitle = `${prefix}${titleSuffix}`;
 
   const finalTitle = `${baseTitle} | BizPrimeHub`;
   const canonicalUrl = `https://www.bizprimehub.com/businesses/${slug}`;

@@ -79,8 +79,6 @@ export const metadata: Metadata = {
   },
   description:
     'List your business free on BizPrimeHub — Pakistan, UAE & USA trusted local business directory. Find shops, hotels, restaurants and services near you.',
-  keywords:
-    'free business listing, business directory Pakistan, list your business free, local businesses near me, Pakistan business directory, free listing site, add your business, trusted local businesses, businesses in Multan, find businesses in Pakistan',
   alternates: {
     canonical: 'https://www.bizprimehub.com',
   },
