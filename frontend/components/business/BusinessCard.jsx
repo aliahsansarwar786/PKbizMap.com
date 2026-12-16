@@ -20,17 +20,13 @@ function WhatsAppIcon({ size = 14, className = '' }) {
   );
 }
 
-// 5-Star Rating component: filled per rating + "{rating} ({reviewCount} reviews)". No reviews → "No reviews yet"
+// 5-Star Rating component: filled per rating + "{rating} ({reviewCount} reviews)". Returns null when no reviews.
 export function StarRating({ rating = 0, count = 0, size = 14 }) {
   const numRating = Number(rating) || 0;
   const numCount = Number(count) || 0;
 
   if (numCount === 0) {
-    return (
-      <span className="text-xs font-normal text-slate-500">
-        No reviews yet
-      </span>
-    );
+    return null;
   }
 
   const filled = Math.floor(numRating);
@@ -154,9 +150,11 @@ export default function BusinessCard({ business }) {
         </div>
 
         {/* Rating row: 5 stars + "{rating} ({reviewCount} reviews)" */}
-        <div className="mb-3.5">
-          <StarRating rating={rating} count={reviewCount} />
-        </div>
+        {Number(reviewCount) > 0 && (
+          <div className="mb-3.5">
+            <StarRating rating={rating} count={reviewCount} />
+          </div>
+        )}
 
         {/* Description */}
         <p className="text-sm text-slate-500 leading-relaxed line-clamp-2 mb-5 flex-1">

@@ -18,7 +18,6 @@ import {
   Tag,
   User,
   ChevronLeft,
-  Star,
   Edit3,
   Trash2,
   Send,
@@ -205,11 +204,11 @@ function ReviewForm({ businessId, onSubmit, existingReview = null, currentUser =
   );
 }
 
-export default function BusinessDetail({ id }) {
+export default function BusinessDetail({ id, initialBusiness = null }) {
   const { user, isAuthenticated } = useAuth();
-  const [business, setBusiness] = useState(null);
+  const [business, setBusiness] = useState(initialBusiness);
   const [reviews, setReviews] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialBusiness);
   const [error, setError] = useState(null);
   const [activeImage, setActiveImage] = useState(0);
   const [editingReview, setEditingReview] = useState(null);
@@ -224,9 +223,13 @@ export default function BusinessDetail({ id }) {
         setBusiness(res.data.business);
         setReviews(res.data.reviews || []);
       })
-      .catch((err) => setError(err.message || 'Business not found.'))
+      .catch((err) => {
+        if (!initialBusiness) {
+          setError(err.message || 'Business not found.');
+        }
+      })
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, initialBusiness]);
 
   // Fetch similar businesses in same category and city
   useEffect(() => {
@@ -457,9 +460,11 @@ export default function BusinessDetail({ id }) {
                     </span>
                   </div>
 
-                  <div className="mt-2.5">
-                    <StarRating rating={business.averageRating || 0} count={business.reviewCount || 0} size={16} />
-                  </div>
+                  {Number(business.reviewCount) > 0 && (
+                    <div className="mt-2.5">
+                      <StarRating rating={business.averageRating || 0} count={business.reviewCount || 0} size={16} />
+                    </div>
+                  )}
                 </div>
 
                 {isOwner && (
@@ -556,12 +561,7 @@ export default function BusinessDetail({ id }) {
               )}
 
               {/* Review list */}
-              {reviews.length === 0 ? (
-                <div className="text-center py-8">
-                  <Star size={32} style={{ color: '#d1d5db', margin: '0 auto 0.75rem' }} />
-                  <p style={{ color: '#9ca3af', fontSize: '0.875rem' }}>No reviews yet. Be the first to leave a review!</p>
-                </div>
-              ) : (
+              {reviews.length > 0 && (
                 <div className="space-y-4">
                   {reviews.map((review) => {
                     const reviewerName = review.guestName || review.user?.name || 'Anonymous';

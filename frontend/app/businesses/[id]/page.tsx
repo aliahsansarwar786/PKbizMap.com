@@ -406,7 +406,7 @@ export default async function BusinessDetailPage({ params }: BusinessDetailPageP
             </p>
           </div>
         )}
-        <BusinessDetail id={business?.slug || id} />
+        <BusinessDetail id={business?.slug || id} initialBusiness={business} />
 
         {business && (
           <>
