@@ -11,12 +11,23 @@ import {
   fetchBusinessSummary,
   getCategoryTotalCount,
 } from '@/lib/landingData';
+import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
 
 export const revalidate = 3600;
 
 interface BusinessSitemapItem {
   _id: string;
   slug?: string;
+  description?: string | null;
+  phone?: string | null;
+  website?: string | null;
+}
+
+function isThinListing(business: BusinessSitemapItem): boolean {
+  const trimmedDescription = decodeHtmlEntities(business.description || '').trim();
+  const hasPhone = Boolean((business.phone || '').trim());
+  const hasWebsite = Boolean((business.website || '').trim());
+  return trimmedDescription.length < 50 && !hasPhone && !hasWebsite;
 }
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -159,11 +170,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }
       }
 
-      businessRoutes = allBusinesses.map((b) => ({
-        url: `${baseUrl}/businesses/${b.slug || b._id}`,
-        changeFrequency: 'weekly',
-        priority: 0.8,
-      }));
+      businessRoutes = allBusinesses
+        .filter((b) => !isThinListing(b))
+        .map((b) => ({
+          url: `${baseUrl}/businesses/${b.slug || b._id}`,
+          changeFrequency: 'weekly',
+          priority: 0.8,
+        }));
     }
 
     if (failedPagesCount > 0) {
