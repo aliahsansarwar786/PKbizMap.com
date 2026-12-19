@@ -3,8 +3,11 @@ import Footer from '@/components/layout/Footer';
 import BusinessForm from '@/components/business/BusinessForm';
 
 export const metadata = {
-  title: 'Add Business - BizPrimeHub',
+  title: 'Add Business',
   description: 'List your business on BizPrimeHub for free. Reach thousands of customers.',
+  alternates: {
+    canonical: 'https://www.bizprimehub.com/add-business',
+  },
 };
 
 export default function AddBusinessPage() {

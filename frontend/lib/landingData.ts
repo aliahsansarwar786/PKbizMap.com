@@ -62,14 +62,18 @@ export interface FetchBusinessesParams {
   city?: string;
   country?: string;
   limit?: number;
+  page?: number;
 }
 
 export async function fetchLandingBusinesses(params: FetchBusinessesParams): Promise<{
   businesses: any[];
   totalResults: number;
+  totalPages: number;
 }> {
+  const limit = params.limit || 12;
   const query = new URLSearchParams();
-  query.set('limit', String(params.limit || 12));
+  query.set('limit', String(limit));
+  if (params.page && params.page > 1) query.set('page', String(params.page));
   if (params.category) query.set('category', params.category);
   if (params.city) query.set('city', params.city);
   if (params.country) query.set('country', params.country);
@@ -82,9 +86,13 @@ export async function fetchLandingBusinesses(params: FetchBusinessesParams): Pro
     });
     if (res.ok) {
       const json = await res.json();
+      const totalResults = json.data?.pagination?.totalResults || 0;
+      const totalPages =
+        json.data?.pagination?.totalPages ?? Math.max(1, Math.ceil(totalResults / limit));
       return {
         businesses: json.data?.businesses || [],
-        totalResults: json.data?.pagination?.totalResults || 0,
+        totalResults,
+        totalPages,
       };
     }
   } catch (err) {
@@ -98,9 +106,13 @@ export async function fetchLandingBusinesses(params: FetchBusinessesParams): Pro
       });
       if (fbRes.ok) {
         const json = await fbRes.json();
+        const totalResults = json.data?.pagination?.totalResults || 0;
+        const totalPages =
+          json.data?.pagination?.totalPages ?? Math.max(1, Math.ceil(totalResults / limit));
         return {
           businesses: json.data?.businesses || [],
-          totalResults: json.data?.pagination?.totalResults || 0,
+          totalResults,
+          totalPages,
         };
       }
     } catch (fbErr) {
@@ -108,7 +120,7 @@ export async function fetchLandingBusinesses(params: FetchBusinessesParams): Pro
     }
   }
 
-  return { businesses: [], totalResults: 0 };
+  return { businesses: [], totalResults: 0, totalPages: 1 };
 }
 
 // ─── Formatting & SEO Helpers ────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { permanentRedirect } from 'next/navigation';
+import { permanentRedirect, notFound } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
@@ -40,56 +40,70 @@ function cutAtWordBoundary(str: string, maxLen: number): string {
   return str.slice(0, maxLen).trim();
 }
 
-async function getBusiness(id: string) {
-  const primaryApi = process.env.NEXT_PUBLIC_API_URL || 'https://pkbizmap-backend.vercel.app/api';
-  const fallbackApi = 'https://pkbizmap-backend.vercel.app/api';
+type BusinessFetchResult =
+  | { status: 'found'; business: any }
+  | { status: 'not_found'; business: null }
+  | { status: 'api_error'; business: null };
 
+async function fetchSingleBusiness(url: string): Promise<BusinessFetchResult> {
   try {
-    const res = await fetch(`${primaryApi}/businesses/${encodeURIComponent(id)}`, {
+    const res = await fetch(url, {
       next: { revalidate: 3600 },
     });
+    if (res.status === 404) {
+      return { status: 'not_found', business: null };
+    }
     if (res.ok) {
       const json = await res.json();
-      return json.data?.business || null;
-    }
-    if (primaryApi !== fallbackApi) {
-      const fbRes = await fetch(`${fallbackApi}/businesses/${encodeURIComponent(id)}`, {
-        next: { revalidate: 3600 },
-      });
-      if (fbRes.ok) {
-        const json = await fbRes.json();
-        return json.data?.business || null;
+      if (json.data?.business) {
+        return { status: 'found', business: json.data.business };
       }
+      return { status: 'not_found', business: null };
     }
-  } catch (error) {
-    if (primaryApi !== fallbackApi) {
-      try {
-        const fbRes = await fetch(`${fallbackApi}/businesses/${encodeURIComponent(id)}`, {
-          next: { revalidate: 3600 },
-        });
-        if (fbRes.ok) {
-          const json = await fbRes.json();
-          return json.data?.business || null;
-        }
-      } catch (e) {
-        return null;
-      }
-    }
-    return null;
+    return { status: 'api_error', business: null };
+  } catch {
+    return { status: 'api_error', business: null };
   }
-  return null;
+}
+
+async function getBusiness(id: string): Promise<BusinessFetchResult> {
+  const primaryApi = process.env.NEXT_PUBLIC_API_URL || 'https://pkbizmap-backend.vercel.app/api';
+  const fallbackApi = 'https://pkbizmap-backend.vercel.app/api';
+  const encodedId = encodeURIComponent(id);
+
+  const primaryResult = await fetchSingleBusiness(`${primaryApi}/businesses/${encodedId}`);
+  if (primaryResult.status === 'found') {
+    return primaryResult;
+  }
+
+  if (primaryApi !== fallbackApi) {
+    return fetchSingleBusiness(`${fallbackApi}/businesses/${encodedId}`);
+  }
+
+  return primaryResult;
 }
 
 export async function generateMetadata({ params }: BusinessDetailPageProps): Promise<Metadata> {
   const { id } = await params;
-  const business = await getBusiness(id);
+  const result = await getBusiness(id);
 
-  if (!business) {
+  if (result.status === 'not_found') {
     return {
-      title: 'Business Details',
-      description: 'View business details, contact information, and reviews.',
+      title: 'Business Not Found',
+      description: 'The requested business listing could not be found.',
+      robots: { index: false, follow: false },
     };
   }
+
+  if (result.status === 'api_error') {
+    return {
+      title: 'Temporarily Unavailable',
+      description: 'This business listing is temporarily unavailable. Please try again later.',
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const business = result.business;
 
   const name = decodeHtmlEntities(business.title || '').trim();
   const category = (business.category || 'Business').trim();
@@ -212,7 +226,17 @@ export async function generateMetadata({ params }: BusinessDetailPageProps): Pro
 
 export default async function BusinessDetailPage({ params }: BusinessDetailPageProps) {
   const { id } = await params;
-  const business = await getBusiness(id);
+  const result = await getBusiness(id);
+
+  if (result.status === 'not_found') {
+    notFound();
+  }
+
+  if (result.status === 'api_error') {
+    throw new Error('Business listing service is temporarily unavailable. Please try again later.');
+  }
+
+  const business = result.business;
 
   // TASK 4: If opened with an old Mongo ID (or anything other than its slug),
   // permanently redirect (HTTP 308) to the slug URL BEFORE rendering

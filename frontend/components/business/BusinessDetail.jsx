@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { businessAPI, reviewAPI } from '@/lib/api';
 import { normalizeHttpUrl } from '@/lib/safeUrl';
 import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
-import { getCategorySlug, getCitySlug } from '@/lib/slugify';
+import { getCategorySlug } from '@/lib/slugify';
 import BusinessCard, { StarRating } from './BusinessCard';
 import ClaimBusinessModal from './ClaimBusinessModal';
 import toast from 'react-hot-toast';
@@ -214,7 +214,6 @@ export default function BusinessDetail({ id, initialBusiness = null }) {
   const [activeImage, setActiveImage] = useState(0);
   const [editingReview, setEditingReview] = useState(null);
   const [claimModalOpen, setClaimModalOpen] = useState(false);
-  const [similarBusinesses, setSimilarBusinesses] = useState([]);
 
   const userReview = reviews.find((r) => r.user?._id && user?._id && r.user._id === user._id);
 
@@ -231,24 +230,6 @@ export default function BusinessDetail({ id, initialBusiness = null }) {
       })
       .finally(() => setLoading(false));
   }, [id, initialBusiness]);
-
-  // Fetch similar businesses in same category and city
-  useEffect(() => {
-    if (business?.category && business?.address?.city) {
-      businessAPI.getAll({
-        category: business.category,
-        city: business.address.city,
-        limit: 6,
-      })
-        .then((res) => {
-          const list = (res.data?.businesses || res.businesses || [])
-            .filter((b) => b._id !== business._id && b.slug !== business.slug)
-            .slice(0, 4);
-          setSimilarBusinesses(list);
-        })
-        .catch(() => setSimilarBusinesses([]));
-    }
-  }, [business]);
 
   const handleCreateReview = async (data) => {
     const res = await reviewAPI.create(business?.slug || id, data);
@@ -905,28 +886,6 @@ export default function BusinessDetail({ id, initialBusiness = null }) {
               )}
             </div>
           </div>
-
-          {/* Similar Businesses Section (Third child of grid: row 2 on desktop, after sidebar on mobile) */}
-          {similarBusinesses.length > 0 && (
-            <div className="lg:col-span-2 card p-6 border border-gray-100">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-4 min-w-0">
-                <h2 className="break-words min-w-0" style={{ fontSize: '1.125rem', fontWeight: 700, color: '#1f2937' }}>
-                  Similar {business.category} in {business.address?.city || 'Pakistan'}
-                </h2>
-                <Link
-                  href={business.address?.city ? `/categories/${getCategorySlug(business.category)}/${getCitySlug(business.address.city, business.address?.country)}` : `/categories/${getCategorySlug(business.category)}`}
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 shrink-0"
-                >
-                  View All
-                </Link>
-              </div>
-              <div className="grid sm:grid-cols-2 gap-4">
-                {similarBusinesses.map((simBiz) => (
-                  <BusinessCard key={simBiz._id} business={simBiz} />
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
 

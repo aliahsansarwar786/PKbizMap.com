@@ -83,11 +83,16 @@ function getCanonicalForQuery(params?: { [key: string]: string | string[] | unde
 export async function generateMetadata({ searchParams }: BusinessesPageProps): Promise<Metadata> {
   const resolved = searchParams ? await searchParams : undefined;
   const canonical = getCanonicalForQuery(resolved);
+  const rawKeyword = typeof resolved?.keyword === 'string' ? resolved.keyword.trim() : '';
+  const rawRating = typeof resolved?.rating === 'string' ? resolved.rating.trim() : '';
+  const rawSort = typeof resolved?.sort === 'string' ? resolved.sort.trim() : '';
+  const isSearchUrl = Boolean(rawKeyword || rawRating || rawSort);
 
   return {
     title: 'Browse All Businesses',
     description:
       'Browse trusted local businesses across Pakistan, UAE and the USA. Free business listing — add your business and get found on Google.',
+    ...(isSearchUrl ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical,
     },

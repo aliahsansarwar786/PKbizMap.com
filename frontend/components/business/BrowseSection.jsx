@@ -765,7 +765,7 @@ export default function BrowseSection({
                   <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
                     Browse Categories in {effectiveCity}
                     <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-full">
-                      13 Categories
+                      {CATEGORIES_LIST.length} Categories
                     </span>
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-500 mt-0.5">

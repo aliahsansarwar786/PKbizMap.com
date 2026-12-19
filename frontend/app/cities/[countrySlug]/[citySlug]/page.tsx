@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import BusinessCard from '@/components/business/BusinessCard';
+import HubPagination, { parseHubPage } from '@/components/business/HubPagination';
 import { safeJsonLd } from '@/lib/safeJsonLd';
 import {
   getCountryBySlug,
@@ -23,6 +24,7 @@ export const revalidate = 3600;
 
 interface CityPageProps {
   params: Promise<{ countrySlug: string; citySlug: string }>;
+  searchParams?: Promise<{ page?: string | string[] }>;
 }
 
 export async function generateStaticParams() {
@@ -44,10 +46,12 @@ export async function generateStaticParams() {
   return validParams;
 }
 
-export async function generateMetadata({ params }: CityPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: CityPageProps): Promise<Metadata> {
   const { countrySlug, citySlug } = await params;
+  const resolvedSearch = searchParams ? await searchParams : undefined;
+  const currentPage = parseHubPage(resolvedSearch?.page);
   const country = getCountryBySlug(countrySlug);
-  if (!country) return {};
+  if (!country || currentPage === null) return {};
 
   const cityInfo = getCityBySlug(citySlug, country);
   if (!cityInfo) return {};
@@ -56,44 +60,68 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
   const count = getCityTotalCount(summary, country, cityInfo.city);
   if (count <= 0) return {};
 
-  const { baseTitle, finalTitle } = formatTitle(
+  if (currentPage > 1) {
+    const { totalPages } = await fetchLandingBusinesses({
+      country,
+      city: cityInfo.city,
+      limit: 12,
+      page: currentPage,
+    });
+    if (currentPage > totalPages) {
+      return { robots: { index: false, follow: false } };
+    }
+  }
+
+  const { baseTitle } = formatTitle(
     `Businesses in ${cityInfo.city}, ${country}`,
     `Businesses in ${cityInfo.city}`,
     `Businesses in ${cityInfo.city}`
   );
+  const pageSuffix = currentPage > 1 ? ` - Page ${currentPage}` : '';
+  const pageBaseTitle = `${baseTitle}${pageSuffix}`;
+  const pageFinalTitle = `${pageBaseTitle} | BizPrimeHub`;
 
   const prefix = count === 1
     ? `Find the verified business in ${cityInfo.city}, ${country} on BizPrimeHub.`
     : `Find verified businesses in ${cityInfo.city}, ${country} on BizPrimeHub.`;
   const description = formatDescription(prefix);
-  const canonical = `https://www.bizprimehub.com/cities/${countrySlug}/${citySlug}`;
+  const basePath = `/cities/${countrySlug}/${citySlug}`;
+  const canonical = currentPage > 1
+    ? `https://www.bizprimehub.com${basePath}?page=${currentPage}`
+    : `https://www.bizprimehub.com${basePath}`;
 
   return {
-    title: baseTitle,
+    title: pageBaseTitle,
     description,
     robots: count < 3 ? { index: false, follow: true } : { index: true, follow: true },
     alternates: {
       canonical,
     },
     openGraph: {
-      title: finalTitle,
+      title: pageFinalTitle,
       description,
       url: canonical,
       siteName: 'BizPrimeHub',
       type: 'website',
-      images: [{ url: '/og-default.jpg', alt: finalTitle }],
+      images: [{ url: '/og-default.jpg', alt: pageFinalTitle }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: finalTitle,
+      title: pageFinalTitle,
       description,
-      images: [{ url: '/og-default.jpg', alt: finalTitle }],
+      images: [{ url: '/og-default.jpg', alt: pageFinalTitle }],
     },
   };
 }
 
-export default async function CityLandingPage({ params }: CityPageProps) {
+export default async function CityLandingPage({ params, searchParams }: CityPageProps) {
   const { countrySlug, citySlug } = await params;
+  const resolvedSearch = searchParams ? await searchParams : undefined;
+  const currentPage = parseHubPage(resolvedSearch?.page);
+  if (currentPage === null) {
+    notFound();
+  }
+
   const country = getCountryBySlug(countrySlug);
   if (!country) {
     notFound();
@@ -110,11 +138,18 @@ export default async function CityLandingPage({ params }: CityPageProps) {
     notFound();
   }
 
-  const { businesses, totalResults } = await fetchLandingBusinesses({
+  const { businesses, totalResults, totalPages } = await fetchLandingBusinesses({
     country,
     city: cityInfo.city,
     limit: 12,
+    page: currentPage,
   });
+
+  if (currentPage > totalPages) {
+    notFound();
+  }
+
+  const basePath = `/cities/${countrySlug}/${citySlug}`;
 
   // Category breakdown for this city
   const cityCategories: { category: string; count: number; categorySlug: string }[] = [];
@@ -234,9 +269,9 @@ export default async function CityLandingPage({ params }: CityPageProps) {
                 Top rated local businesses and service providers
               </p>
             </div>
-            {totalResults > 12 && (
+            {currentPage === 1 && totalResults > 12 && (
               <Link
-                href={`/businesses?country=${encodeURIComponent(country)}&city=${encodeURIComponent(cityInfo.city)}`}
+                href={`${basePath}?page=2`}
                 className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-xl transition-colors border border-blue-200"
               >
                 <span>View all {totalResults} in {cityInfo.city}</span>
@@ -257,10 +292,12 @@ export default async function CityLandingPage({ params }: CityPageProps) {
             </div>
           )}
 
-          {totalResults > 12 && (
-            <div className="mt-8 text-center sm:hidden">
+          <HubPagination basePath={basePath} currentPage={currentPage} totalPages={totalPages} />
+
+          {currentPage === 1 && totalResults > 12 && (
+            <div className="mt-6 text-center sm:hidden">
               <Link
-                href={`/businesses?country=${encodeURIComponent(country)}&city=${encodeURIComponent(cityInfo.city)}`}
+                href={`${basePath}?page=2`}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-5 py-2.5 rounded-xl transition-colors border border-blue-200"
               >
                 <span>View all {totalResults} in {cityInfo.city}</span>

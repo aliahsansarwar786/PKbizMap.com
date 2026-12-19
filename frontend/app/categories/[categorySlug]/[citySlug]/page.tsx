@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import BusinessCard from '@/components/business/BusinessCard';
+import HubPagination, { parseHubPage } from '@/components/business/HubPagination';
 import { safeJsonLd } from '@/lib/safeJsonLd';
 import {
   getCategoryBySlug,
@@ -22,56 +23,84 @@ export const revalidate = 3600;
 
 interface ComboPageProps {
   params: Promise<{ categorySlug: string; citySlug: string }>;
+  searchParams?: Promise<{ page?: string | string[] }>;
 }
 
-export async function generateMetadata({ params }: ComboPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: ComboPageProps): Promise<Metadata> {
   const { categorySlug, citySlug } = await params;
+  const resolvedSearch = searchParams ? await searchParams : undefined;
+  const currentPage = parseHubPage(resolvedSearch?.page);
   const categoryName = getCategoryBySlug(categorySlug);
   const cityInfo = getCityBySlug(citySlug);
-  if (!categoryName || !cityInfo) return {};
+  if (!categoryName || !cityInfo || currentPage === null) return {};
 
   const summary = await fetchBusinessSummary();
   const count = getComboTotalCount(summary, cityInfo.country, cityInfo.city, categoryName);
   if (count <= 0) return {};
 
-  const { baseTitle, finalTitle } = formatTitle(
+  if (currentPage > 1) {
+    const { totalPages } = await fetchLandingBusinesses({
+      category: categoryName,
+      city: cityInfo.city,
+      country: cityInfo.country,
+      limit: 12,
+      page: currentPage,
+    });
+    if (currentPage > totalPages) {
+      return { robots: { index: false, follow: false } };
+    }
+  }
+
+  const { baseTitle } = formatTitle(
     `${categoryName} in ${cityInfo.city}, ${cityInfo.country}`,
     `${categoryName} in ${cityInfo.city}`,
     `${categoryName} in ${cityInfo.city}`
   );
+  const pageSuffix = currentPage > 1 ? ` - Page ${currentPage}` : '';
+  const pageBaseTitle = `${baseTitle}${pageSuffix}`;
+  const pageFinalTitle = `${pageBaseTitle} | BizPrimeHub`;
 
   const prefix = count === 1
     ? `Find the verified ${categoryName} business in ${cityInfo.city}, ${cityInfo.country} on BizPrimeHub.`
     : `Find verified ${categoryName} businesses in ${cityInfo.city}, ${cityInfo.country} on BizPrimeHub.`;
   const description = formatDescription(prefix);
-  const canonical = `https://www.bizprimehub.com/categories/${categorySlug}/${citySlug}`;
+  const basePath = `/categories/${categorySlug}/${citySlug}`;
+  const canonical = currentPage > 1
+    ? `https://www.bizprimehub.com${basePath}?page=${currentPage}`
+    : `https://www.bizprimehub.com${basePath}`;
 
   return {
-    title: baseTitle,
+    title: pageBaseTitle,
     description,
     robots: count < 3 ? { index: false, follow: true } : { index: true, follow: true },
     alternates: {
       canonical,
     },
     openGraph: {
-      title: finalTitle,
+      title: pageFinalTitle,
       description,
       url: canonical,
       siteName: 'BizPrimeHub',
       type: 'website',
-      images: [{ url: '/og-default.jpg', alt: finalTitle }],
+      images: [{ url: '/og-default.jpg', alt: pageFinalTitle }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: finalTitle,
+      title: pageFinalTitle,
       description,
-      images: [{ url: '/og-default.jpg', alt: finalTitle }],
+      images: [{ url: '/og-default.jpg', alt: pageFinalTitle }],
     },
   };
 }
 
-export default async function CategoryCityComboPage({ params }: ComboPageProps) {
+export default async function CategoryCityComboPage({ params, searchParams }: ComboPageProps) {
   const { categorySlug, citySlug } = await params;
+  const resolvedSearch = searchParams ? await searchParams : undefined;
+  const currentPage = parseHubPage(resolvedSearch?.page);
+  if (currentPage === null) {
+    notFound();
+  }
+
   const categoryName = getCategoryBySlug(categorySlug);
   const cityInfo = getCityBySlug(citySlug);
 
@@ -85,12 +114,19 @@ export default async function CategoryCityComboPage({ params }: ComboPageProps) 
     notFound();
   }
 
-  const { businesses, totalResults } = await fetchLandingBusinesses({
+  const { businesses, totalResults, totalPages } = await fetchLandingBusinesses({
     category: categoryName,
     city: cityInfo.city,
     country: cityInfo.country,
     limit: 12,
+    page: currentPage,
   });
+
+  if (currentPage > totalPages) {
+    notFound();
+  }
+
+  const basePath = `/categories/${categorySlug}/${citySlug}`;
 
   const countrySlug = getCountrySlug(cityInfo.country);
   const canonicalUrl = `https://www.bizprimehub.com/categories/${categorySlug}/${citySlug}`;
@@ -197,9 +233,9 @@ export default async function CategoryCityComboPage({ params }: ComboPageProps) 
                 Top rated local {categoryName.toLowerCase()} services in {cityInfo.city}
               </p>
             </div>
-            {totalResults > 12 && (
+            {currentPage === 1 && totalResults > 12 && (
               <Link
-                href={`/businesses?category=${encodeURIComponent(categoryName)}&city=${encodeURIComponent(cityInfo.city)}`}
+                href={`${basePath}?page=2`}
                 className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-xl transition-colors border border-blue-200"
               >
                 <span>View all {totalResults} in {cityInfo.city}</span>
@@ -220,10 +256,12 @@ export default async function CategoryCityComboPage({ params }: ComboPageProps) 
             </div>
           )}
 
-          {totalResults > 12 && (
-            <div className="mt-8 text-center sm:hidden">
+          <HubPagination basePath={basePath} currentPage={currentPage} totalPages={totalPages} />
+
+          {currentPage === 1 && totalResults > 12 && (
+            <div className="mt-6 text-center sm:hidden">
               <Link
-                href={`/businesses?category=${encodeURIComponent(categoryName)}&city=${encodeURIComponent(cityInfo.city)}`}
+                href={`${basePath}?page=2`}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-5 py-2.5 rounded-xl transition-colors border border-blue-200"
               >
                 <span>View all {totalResults} in {cityInfo.city}</span>

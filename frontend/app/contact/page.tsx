@@ -6,14 +6,14 @@ import ContactForm from '@/components/ui/ContactForm';
 import { safeJsonLd } from '@/lib/safeJsonLd';
 
 export const metadata: Metadata = {
-  title: 'Contact BizPrimeHub — Get in Touch',
+  title: 'Contact Us — Get in Touch',
   description:
     'Contact BizPrimeHub — email info@bizprimehub.com or call +92 310 6131361. Our Multan office helps businesses list free and customers find local services.',
   alternates: {
     canonical: 'https://www.bizprimehub.com/contact',
   },
   openGraph: {
-    title: 'Contact BizPrimeHub — Get in Touch | BizPrimeHub',
+    title: 'Contact Us — Get in Touch | BizPrimeHub',
     description:
       'Contact BizPrimeHub — email info@bizprimehub.com or call +92 310 6131361. Our Multan office helps businesses list free and customers find local services.',
     url: 'https://www.bizprimehub.com/contact',
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Contact BizPrimeHub — Get in Touch | BizPrimeHub',
+    title: 'Contact Us — Get in Touch | BizPrimeHub',
     description:
       'Contact BizPrimeHub — email info@bizprimehub.com or call +92 310 6131361. Our Multan office helps businesses list free and customers find local services.',
     images: ['/og-default.jpg'],

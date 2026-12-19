@@ -4,14 +4,14 @@ import Footer from '@/components/layout/Footer';
 import { safeJsonLd } from '@/lib/safeJsonLd';
 
 export const metadata: Metadata = {
-  title: 'About BizPrimeHub — Business Directory',
+  title: 'About Us — Business Directory',
   description:
     'About BizPrimeHub — the business listing directory for Pakistan, UAE and the USA. Our mission, our Multan team, and how we help local businesses get found.',
   alternates: {
     canonical: 'https://www.bizprimehub.com/about',
   },
   openGraph: {
-    title: 'About BizPrimeHub — Business Directory | BizPrimeHub',
+    title: 'About Us — Business Directory | BizPrimeHub',
     description:
       'About BizPrimeHub — the business listing directory for Pakistan, UAE and the USA. Our mission, our Multan team, and how we help local businesses get found.',
     url: 'https://www.bizprimehub.com/about',
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'About BizPrimeHub — Business Directory | BizPrimeHub',
+    title: 'About Us — Business Directory | BizPrimeHub',
     description:
       'About BizPrimeHub — the business listing directory for Pakistan, UAE and the USA. Our mission, our Multan team, and how we help local businesses get found.',
     images: ['/og-default.jpg'],

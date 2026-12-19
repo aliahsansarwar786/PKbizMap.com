@@ -5,6 +5,7 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import Navbar from '@/components/layout/Navbar';
 import { safeJsonLd } from '@/lib/safeJsonLd';
+import { FAQS } from '@/data/faqs';
 import Footer from '@/components/layout/Footer';
 import HeroSearch from '@/components/home/HeroSearch';
 
@@ -64,13 +65,6 @@ const HOW_IT_WORKS = [
     description: 'Contact businesses directly or list your own business to reach more customers.',
     color: '#d97706',
   },
-];
-
-const STATS = [
-  { label: 'Businesses Listed', value: '10,000+', icon: LayoutGrid },
-  { label: 'Happy Customers', value: '50,000+', icon: Users },
-  { label: 'Reviews Posted', value: '100,000+', icon: Star },
-  { label: 'Categories', value: '13', icon: TrendingUp },
 ];
 
 export const metadata: Metadata = {
@@ -212,6 +206,18 @@ export default async function HomePage() {
           email: 'info@bizprimehub.com',
         },
       ],
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Pracha Street, opposite Kalyar Graphics, near BCG Chowk',
+        addressLocality: 'Multan',
+        postalCode: '60600',
+        addressCountry: 'PK',
+      },
+      sameAs: [
+        'https://www.facebook.com/profile.php?id=61596264277646',
+        'https://www.instagram.com/bizprimehubofficial/',
+        'https://www.youtube.com/@BizPrimeHub',
+      ],
     },
     {
       '@context': 'https://schema.org',
@@ -223,6 +229,18 @@ export default async function HomePage() {
         target: 'https://www.bizprimehub.com/businesses?keyword={search_term_string}',
         'query-input': 'required name=search_term_string',
       },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQS.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
     },
   ];
 

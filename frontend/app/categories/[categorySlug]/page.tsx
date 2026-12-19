@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import BusinessCard from '@/components/business/BusinessCard';
+import HubPagination, { parseHubPage } from '@/components/business/HubPagination';
 import { safeJsonLd } from '@/lib/safeJsonLd';
 import { CATEGORIES } from '@/data/categories';
 import {
@@ -24,6 +25,7 @@ export const revalidate = 3600;
 
 interface CategoryPageProps {
   params: Promise<{ categorySlug: string }>;
+  searchParams?: Promise<{ page?: string | string[] }>;
 }
 
 export async function generateStaticParams() {
@@ -40,53 +42,78 @@ export async function generateStaticParams() {
   return validParams;
 }
 
-export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: CategoryPageProps): Promise<Metadata> {
   const { categorySlug } = await params;
+  const resolvedSearch = searchParams ? await searchParams : undefined;
+  const currentPage = parseHubPage(resolvedSearch?.page);
   const categoryName = getCategoryBySlug(categorySlug);
-  if (!categoryName) return {};
+  if (!categoryName || currentPage === null) return {};
 
   const summary = await fetchBusinessSummary();
   const count = getCategoryTotalCount(summary, categoryName);
   if (count <= 0) return {};
 
-  const { baseTitle, finalTitle } = formatTitle(
+  if (currentPage > 1) {
+    const { totalPages } = await fetchLandingBusinesses({
+      category: categoryName,
+      limit: 12,
+      page: currentPage,
+    });
+    if (currentPage > totalPages) {
+      return { robots: { index: false, follow: false } };
+    }
+  }
+
+  const { baseTitle } = formatTitle(
     `${categoryName} Businesses Directory`,
     `${categoryName} Businesses`,
     categoryName
   );
+  const pageSuffix = currentPage > 1 ? ` - Page ${currentPage}` : '';
+  const pageBaseTitle = `${baseTitle}${pageSuffix}`;
+  const pageFinalTitle = `${pageBaseTitle} | BizPrimeHub`;
 
   const prefix = count === 1
     ? `Explore the verified ${categoryName} business across Pakistan, UAE and the USA on BizPrimeHub.`
     : `Explore verified ${categoryName} businesses across Pakistan, UAE and the USA on BizPrimeHub.`;
   const description = formatDescription(prefix);
-  const canonical = `https://www.bizprimehub.com/categories/${categorySlug}`;
+  const basePath = `/categories/${categorySlug}`;
+  const canonical = currentPage > 1
+    ? `https://www.bizprimehub.com${basePath}?page=${currentPage}`
+    : `https://www.bizprimehub.com${basePath}`;
 
   return {
-    title: baseTitle,
+    title: pageBaseTitle,
     description,
     robots: count < 3 ? { index: false, follow: true } : { index: true, follow: true },
     alternates: {
       canonical,
     },
     openGraph: {
-      title: finalTitle,
+      title: pageFinalTitle,
       description,
       url: canonical,
       siteName: 'BizPrimeHub',
       type: 'website',
-      images: [{ url: '/og-default.jpg', alt: finalTitle }],
+      images: [{ url: '/og-default.jpg', alt: pageFinalTitle }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: finalTitle,
+      title: pageFinalTitle,
       description,
-      images: [{ url: '/og-default.jpg', alt: finalTitle }],
+      images: [{ url: '/og-default.jpg', alt: pageFinalTitle }],
     },
   };
 }
 
-export default async function CategoryLandingPage({ params }: CategoryPageProps) {
+export default async function CategoryLandingPage({ params, searchParams }: CategoryPageProps) {
   const { categorySlug } = await params;
+  const resolvedSearch = searchParams ? await searchParams : undefined;
+  const currentPage = parseHubPage(resolvedSearch?.page);
+  if (currentPage === null) {
+    notFound();
+  }
+
   const categoryName = getCategoryBySlug(categorySlug);
   if (!categoryName) {
     notFound();
@@ -98,10 +125,17 @@ export default async function CategoryLandingPage({ params }: CategoryPageProps)
     notFound();
   }
 
-  const { businesses, totalResults } = await fetchLandingBusinesses({
+  const { businesses, totalResults, totalPages } = await fetchLandingBusinesses({
     category: categoryName,
     limit: 12,
+    page: currentPage,
   });
+
+  if (currentPage > totalPages) {
+    notFound();
+  }
+
+  const basePath = `/categories/${categorySlug}`;
 
   // Extract cities that have listings for this category
   const citiesWithCategory: {
@@ -234,9 +268,9 @@ export default async function CategoryLandingPage({ params }: CategoryPageProps)
                 Showing top verified businesses in {categoryName}
               </p>
             </div>
-            {totalResults > 12 && (
+            {currentPage === 1 && totalResults > 12 && (
               <Link
-                href={`/businesses?category=${encodeURIComponent(categoryName)}`}
+                href={`${basePath}?page=2`}
                 className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-4 py-2 rounded-xl transition-colors border border-blue-200"
               >
                 <span>View all {totalResults} listings</span>
@@ -257,10 +291,12 @@ export default async function CategoryLandingPage({ params }: CategoryPageProps)
             </div>
           )}
 
-          {totalResults > 12 && (
-            <div className="mt-8 text-center sm:hidden">
+          <HubPagination basePath={basePath} currentPage={currentPage} totalPages={totalPages} />
+
+          {currentPage === 1 && totalResults > 12 && (
+            <div className="mt-6 text-center sm:hidden">
               <Link
-                href={`/businesses?category=${encodeURIComponent(categoryName)}`}
+                href={`${basePath}?page=2`}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-5 py-2.5 rounded-xl transition-colors border border-blue-200"
               >
                 <span>View all {totalResults} listings</span>
