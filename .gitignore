@@ -42,3 +42,6 @@ credentials*.json
 service-account*.json
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
+.env*
