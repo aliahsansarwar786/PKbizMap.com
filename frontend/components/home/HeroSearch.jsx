@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, Globe } from 'lucide-react';
 import SearchableCombobox from '@/components/ui/SearchableCombobox';
@@ -136,7 +137,7 @@ export default function HeroSearch({ categories = [] }) {
       </form>
 
       <p style={{ fontSize: '0.8125rem', color: '#4b5563', marginTop: '1rem', textAlign: 'center' }}>
-        Popular searches: IT in Karachi · Restaurants in Dubai · Real Estate in New York
+        Popular searches: <Link href="/categories/it/karachi" className="hover:underline">IT in Karachi</Link> · <Link href="/categories/restaurant/dubai" className="hover:underline">Restaurants in Dubai</Link> · Real Estate in New York
       </p>
     </div>
   );

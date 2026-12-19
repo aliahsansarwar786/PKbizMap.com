@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { safeJsonLd } from '@/lib/safeJsonLd';
+import { getCategorySlug } from '@/lib/slugify';
 
 interface CategoryBreadcrumbsProps {
   initialCategory?: string;
@@ -37,7 +38,7 @@ export default function CategoryBreadcrumbs({ initialCategory }: CategoryBreadcr
         '@type': 'ListItem',
         position: 3,
         name: category,
-        item: `https://www.bizprimehub.com/businesses?category=${encodeURIComponent(category)}`,
+        item: `https://www.bizprimehub.com/categories/${getCategorySlug(category)}`,
       },
     ],
   };

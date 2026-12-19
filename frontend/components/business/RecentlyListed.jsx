@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import BusinessCard from './BusinessCard';
 import { businessAPI } from '@/lib/api';
+import { getCountrySlug } from '@/lib/slugify';
 
 export default function RecentlyListed() {
   const searchParams = useSearchParams();
@@ -61,7 +62,7 @@ export default function RecentlyListed() {
 
   const isFilteredCountry = Boolean(country && country.toLowerCase() !== 'all');
   const viewAllHref = isFilteredCountry
-    ? `/businesses?country=${encodeURIComponent(country)}`
+    ? `/cities/${getCountrySlug(country)}`
     : '/businesses';
 
   return (

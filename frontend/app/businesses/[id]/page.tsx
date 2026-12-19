@@ -368,7 +368,7 @@ export default async function BusinessDetailPage({ params }: BusinessDetailPageP
           '@type': 'ListItem',
           position: 3,
           name: categoryName,
-          item: `https://www.bizprimehub.com/businesses?category=${encodeURIComponent(categoryName)}`,
+          item: `https://www.bizprimehub.com/categories/${categorySlug}`,
         },
         {
           '@type': 'ListItem',

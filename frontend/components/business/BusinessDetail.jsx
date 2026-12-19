@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { businessAPI, reviewAPI } from '@/lib/api';
 import { normalizeHttpUrl } from '@/lib/safeUrl';
 import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
+import { getCategorySlug, getCitySlug } from '@/lib/slugify';
 import BusinessCard, { StarRating } from './BusinessCard';
 import ClaimBusinessModal from './ClaimBusinessModal';
 import toast from 'react-hot-toast';
@@ -349,7 +350,7 @@ export default function BusinessDetail({ id, initialBusiness = null }) {
             {business.category && (
               <li className="flex items-center gap-1.5">
                 <Link
-                  href={`/businesses?category=${encodeURIComponent(business.category)}`}
+                  href={`/categories/${getCategorySlug(business.category)}`}
                   className="hover:text-blue-600 transition-colors"
                 >
                   {business.category}
@@ -913,7 +914,7 @@ export default function BusinessDetail({ id, initialBusiness = null }) {
                   Similar {business.category} in {business.address?.city || 'Pakistan'}
                 </h2>
                 <Link
-                  href={`/businesses?category=${encodeURIComponent(business.category)}&city=${encodeURIComponent(business.address?.city || '')}`}
+                  href={business.address?.city ? `/categories/${getCategorySlug(business.category)}/${getCitySlug(business.address.city, business.address?.country)}` : `/categories/${getCategorySlug(business.category)}`}
                   className="text-xs font-semibold text-blue-600 hover:text-blue-700 shrink-0"
                 >
                   View All

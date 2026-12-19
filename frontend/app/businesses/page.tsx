@@ -192,7 +192,7 @@ export default async function BusinessesPage({ searchParams }: BusinessesPagePro
             '@type': 'ListItem',
             position: 3,
             name: categoryParam,
-            item: `https://www.bizprimehub.com/businesses?category=${encodeURIComponent(categoryParam)}`,
+            item: `https://www.bizprimehub.com/categories/${getCategorySlug(categoryParam)}`,
           },
         ],
       }

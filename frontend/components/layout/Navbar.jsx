@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { getCountrySlug } from '@/lib/slugify';
 import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
@@ -318,7 +319,7 @@ export default function Navbar() {
                       return (
                         <Link
                           key={item.code}
-                          href={`/?country=${encodeURIComponent(item.name)}`}
+                          href={`/cities/${getCountrySlug(item.name)}`}
                           onClick={() => setDirectoriesOpen(false)}
                           className={`flex items-center gap-3 p-2.5 rounded-xl transition-all ${
                             isItemActive
@@ -611,7 +612,7 @@ export default function Navbar() {
                       return (
                         <Link
                           key={item.code}
-                          href={`/?country=${encodeURIComponent(item.name)}`}
+                          href={`/cities/${getCountrySlug(item.name)}`}
                           onClick={() => setMobileOpen(false)}
                           className={`flex items-center justify-between p-2 rounded-lg text-xs font-semibold transition-colors ${
                             isItemActive
