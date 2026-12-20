@@ -314,6 +314,22 @@ export default function BrowseSection({
     return filteredCities.slice(0, 12); // Initial top 12 cities
   }, [filteredCities, citySearch, showAllCities]);
 
+  // Helper: Category listing count (must be declared before filteredCategories useMemo)
+  const getCategoryCount = (categoryName) => {
+    if (!internalSummary || !effectiveCountry) return 0;
+    if (effectiveCity) {
+      const countryCities = internalSummary.categoriesByCity?.[effectiveCountry] || {};
+      const cityMap =
+        countryCities[effectiveCity] ||
+        countryCities[effectiveCity.toLowerCase()] ||
+        Object.entries(countryCities).find(([k]) => k.toLowerCase() === effectiveCity.toLowerCase())?.[1];
+      if (cityMap) return cityMap[categoryName] || 0;
+      return 0;
+    }
+    const countryMap = internalSummary.categories?.[effectiveCountry] || {};
+    return countryMap[categoryName] || 0;
+  };
+
   // Filtered categories based on category search in Level 3 (hide 0-business categories on homepage)
   const filteredCategories = useMemo(() => {
     const baseList =
@@ -431,22 +447,6 @@ export default function BrowseSection({
     if (!internalSummary?.cities || !effectiveCountry) return 0;
     const countryMap = internalSummary.cities[effectiveCountry] || {};
     return countryMap[cityName] || countryMap[cityName.toLowerCase()] || 0;
-  };
-
-  // Helper: Category listing count
-  const getCategoryCount = (categoryName) => {
-    if (!internalSummary || !effectiveCountry) return 0;
-    if (effectiveCity) {
-      const countryCities = internalSummary.categoriesByCity?.[effectiveCountry] || {};
-      const cityMap =
-        countryCities[effectiveCity] ||
-        countryCities[effectiveCity.toLowerCase()] ||
-        Object.entries(countryCities).find(([k]) => k.toLowerCase() === effectiveCity.toLowerCase())?.[1];
-      if (cityMap) return cityMap[categoryName] || 0;
-      return 0;
-    }
-    const countryMap = internalSummary.categories?.[effectiveCountry] || {};
-    return countryMap[categoryName] || 0;
   };
 
   // Helper: City Image with reliable rotating deterministic fallback
