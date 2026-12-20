@@ -159,23 +159,52 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     },
   };
 
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://www.bizprimehub.com/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Blog',
+        item: 'https://www.bizprimehub.com/blog',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: post.title,
+        item: `https://www.bizprimehub.com/blog/${post.slug}`,
+      },
+    ],
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
       <Navbar />
       <main className="bg-slate-50 min-h-screen py-10 sm:py-14">
         <div className="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8">
           
           {/* Breadcrumb Navigation */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-slate-500 mb-8">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 mb-8">
             <Link href="/" className="hover:text-blue-600 transition-colors">Home</Link>
             <ChevronRight size={12} className="text-slate-400" />
             <Link href="/blog" className="hover:text-blue-600 transition-colors">Blog</Link>
             <ChevronRight size={12} className="text-slate-400" />
-            <span className="text-slate-800 truncate max-w-xs">{post.category}</span>
+            <span className="text-slate-800 truncate max-w-xs" aria-current="page">{post.title}</span>
           </nav>
 
           {/* Article Header Card */}

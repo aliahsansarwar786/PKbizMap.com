@@ -372,35 +372,57 @@ export default async function BusinessDetailPage({ params }: BusinessDetailPageP
 
     jsonLd = schema;
 
+    const rawCountry = (business.address?.country || '').trim();
+    const crumbCountry = cityInfo?.country || rawCountry;
+    const crumbCountrySlug = crumbCountry ? getCountrySlug(crumbCountry) : '';
+    const crumbCity = cityInfo?.city || (business.address?.city || '').trim();
+    const crumbCitySlug = cityInfo?.slug || (crumbCity ? slugify(crumbCity) : '');
+
+    const breadcrumbItems: { '@type': string; position: number; name: string; item: string }[] = [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://www.bizprimehub.com/',
+      },
+    ];
+    if (crumbCountry && crumbCountrySlug) {
+      breadcrumbItems.push({
+        '@type': 'ListItem',
+        position: breadcrumbItems.length + 1,
+        name: crumbCountry,
+        item: `https://www.bizprimehub.com/cities/${crumbCountrySlug}`,
+      });
+    }
+    if (crumbCity && crumbCountrySlug && crumbCitySlug) {
+      breadcrumbItems.push({
+        '@type': 'ListItem',
+        position: breadcrumbItems.length + 1,
+        name: crumbCity,
+        item: `https://www.bizprimehub.com/cities/${crumbCountrySlug}/${crumbCitySlug}`,
+      });
+    }
+    if (categoryName && categorySlug) {
+      breadcrumbItems.push({
+        '@type': 'ListItem',
+        position: breadcrumbItems.length + 1,
+        name: crumbCity ? `${categoryName} in ${crumbCity}` : categoryName,
+        item: crumbCitySlug
+          ? `https://www.bizprimehub.com/categories/${categorySlug}/${crumbCitySlug}`
+          : `https://www.bizprimehub.com/categories/${categorySlug}`,
+      });
+    }
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: breadcrumbItems.length + 1,
+      name: decodedTitle,
+      item: `https://www.bizprimehub.com/businesses/${slug}`,
+    });
+
     breadcrumbJsonLd = {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Home',
-          item: 'https://www.bizprimehub.com/',
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'Businesses',
-          item: 'https://www.bizprimehub.com/businesses',
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: categoryName,
-          item: `https://www.bizprimehub.com/categories/${categorySlug}`,
-        },
-        {
-          '@type': 'ListItem',
-          position: 4,
-          name: business.title,
-          item: `https://www.bizprimehub.com/businesses/${slug}`,
-        },
-      ],
+      itemListElement: breadcrumbItems,
     };
   }
 

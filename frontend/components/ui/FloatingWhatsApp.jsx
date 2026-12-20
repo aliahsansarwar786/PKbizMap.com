@@ -16,6 +16,7 @@ export default function FloatingWhatsApp() {
   }, []);
 
   if (pathname?.startsWith('/folder/new/admin')) return null;
+  if (pathname?.startsWith('/businesses/') && pathname.length > '/businesses/'.length) return null;
   if (!isVisible) return null;
 
   return (

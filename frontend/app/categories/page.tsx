@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { CATEGORIES } from '@/data/categories';
 import { getCategorySlug } from '@/lib/slugify';
 import { safeJsonLd } from '@/lib/safeJsonLd';
+import { fetchBusinessSummary, getCategoryTotalCount } from '@/lib/landingData';
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Browse Categories',
@@ -23,7 +26,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function CategoriesPage() {
+export default async function CategoriesPage() {
+  const summary = await fetchBusinessSummary();
+  const activeCategories = summary
+    ? CATEGORIES.filter((cat) => getCategoryTotalCount(summary, cat.name) > 0)
+    : CATEGORIES;
+
   const collectionJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -43,7 +51,7 @@ export default function CategoriesPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center" suppressHydrationWarning>
             <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-4">Business Categories</h1>
             <p className="text-slate-500 max-w-xl mx-auto text-base sm:text-lg">
-              Browse all {CATEGORIES.length} categories and find what you&apos;re looking for
+              Browse all {activeCategories.length} categories and find what you&apos;re looking for
             </p>
           </div>
         </div>
@@ -51,7 +59,7 @@ export default function CategoriesPage() {
         <section className="py-12 sm:py-16" suppressHydrationWarning>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" suppressHydrationWarning>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" suppressHydrationWarning>
-              {CATEGORIES.map(({ name, image, description }) => (
+              {activeCategories.map(({ name, image, description }) => (
                 <Link
                   key={name}
                   href={`/categories/${getCategorySlug(name)}`}

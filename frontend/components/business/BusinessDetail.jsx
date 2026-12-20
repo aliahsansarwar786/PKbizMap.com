@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { businessAPI, reviewAPI } from '@/lib/api';
 import { normalizeHttpUrl } from '@/lib/safeUrl';
 import { decodeHtmlEntities } from '@/lib/decodeHtmlEntities';
-import { getCategorySlug } from '@/lib/slugify';
+import { getCategorySlug, getCountrySlug, getCityBySlug, slugify } from '@/lib/slugify';
 import BusinessCard, { StarRating } from './BusinessCard';
 import ClaimBusinessModal from './ClaimBusinessModal';
 import toast from 'react-hot-toast';
@@ -310,6 +310,30 @@ export default function BusinessDetail({ id, initialBusiness = null }) {
   const safeYoutube = normalizeHttpUrl(business.socialLinks?.youtube);
   const safeGoogleBusiness = normalizeHttpUrl(business.socialLinks?.googleBusiness);
 
+  const rawCity = (business.address?.city || '').trim();
+  const rawCountry = (business.address?.country || '').trim();
+  const matchedCity = rawCity ? getCityBySlug(slugify(rawCity)) : undefined;
+  const crumbCountry = matchedCity?.country || rawCountry;
+  const crumbCountrySlug = crumbCountry ? getCountrySlug(crumbCountry) : '';
+  const crumbCity = matchedCity?.city || rawCity;
+  const crumbCitySlug = matchedCity?.slug || (rawCity ? slugify(rawCity) : '');
+  const crumbCategory = (business.category || '').trim();
+  const crumbCategorySlug = crumbCategory ? getCategorySlug(crumbCategory) : '';
+  const backHref =
+    crumbCategorySlug && crumbCitySlug
+      ? `/categories/${crumbCategorySlug}/${crumbCitySlug}`
+      : crumbCategorySlug
+        ? `/categories/${crumbCategorySlug}`
+        : crumbCountrySlug && crumbCitySlug
+          ? `/cities/${crumbCountrySlug}/${crumbCitySlug}`
+          : '/businesses';
+  const backLabel =
+    crumbCategory && crumbCity
+      ? `Back to ${crumbCategory} in ${crumbCity}`
+      : crumbCategory
+        ? `Back to ${crumbCategory}`
+        : 'Back to Directory';
+
   return (
     <div className="section-sm">
       <div className="container-max">
@@ -322,19 +346,39 @@ export default function BusinessDetail({ id, initialBusiness = null }) {
               </Link>
               <span className="text-gray-400 select-none">›</span>
             </li>
-            <li className="flex items-center gap-1.5">
-              <Link href="/businesses" className="hover:text-blue-600 transition-colors">
-                Businesses
-              </Link>
-              <span className="text-gray-400 select-none">›</span>
-            </li>
-            {business.category && (
+            {crumbCountry && crumbCountrySlug && (
               <li className="flex items-center gap-1.5">
                 <Link
-                  href={`/categories/${getCategorySlug(business.category)}`}
+                  href={`/cities/${crumbCountrySlug}`}
                   className="hover:text-blue-600 transition-colors"
                 >
-                  {business.category}
+                  {crumbCountry}
+                </Link>
+                <span className="text-gray-400 select-none">›</span>
+              </li>
+            )}
+            {crumbCity && crumbCountrySlug && crumbCitySlug && (
+              <li className="flex items-center gap-1.5">
+                <Link
+                  href={`/cities/${crumbCountrySlug}/${crumbCitySlug}`}
+                  className="hover:text-blue-600 transition-colors"
+                >
+                  {crumbCity}
+                </Link>
+                <span className="text-gray-400 select-none">›</span>
+              </li>
+            )}
+            {crumbCategory && crumbCategorySlug && (
+              <li className="flex items-center gap-1.5">
+                <Link
+                  href={
+                    crumbCitySlug
+                      ? `/categories/${crumbCategorySlug}/${crumbCitySlug}`
+                      : `/categories/${crumbCategorySlug}`
+                  }
+                  className="hover:text-blue-600 transition-colors"
+                >
+                  {crumbCity ? `${crumbCategory} in ${crumbCity}` : crumbCategory}
                 </Link>
                 <span className="text-gray-400 select-none">›</span>
               </li>
@@ -351,11 +395,11 @@ export default function BusinessDetail({ id, initialBusiness = null }) {
 
         {/* Back link */}
         <Link
-          href="/businesses"
+          href={backHref}
           className="inline-flex items-center gap-1 mb-4 text-sm hover:text-blue-600 transition-colors"
           style={{ color: '#6b7280' }}
         >
-          <ChevronLeft size={16} /> Back to Directory
+          <ChevronLeft size={16} /> {backLabel}
         </Link>
 
         <div className="grid lg:grid-cols-3 gap-6">
@@ -399,6 +443,8 @@ export default function BusinessDetail({ id, initialBusiness = null }) {
                         alt={`${decodedTitle} thumbnail ${i + 1}`}
                         width={56}
                         height={56}
+                        loading="lazy"
+                        sizes="56px"
                         className="object-contain w-full h-full"
                       />
                     </button>
@@ -431,10 +477,6 @@ export default function BusinessDetail({ id, initialBusiness = null }) {
                     )}
                   </div>
 
-                  <p className="break-words" style={{ fontSize: '1.625rem', fontWeight: 700, color: '#1f2937' }}>
-                    {decodedTitle}
-                  </p>
-
                   <div className="flex items-center gap-2 mt-2">
                     <MapPin size={14} style={{ color: '#6b7280', flexShrink: 0 }} />
                     <span className="break-words" style={{ fontSize: '0.875rem', color: '#6b7280' }}>
@@ -445,6 +487,33 @@ export default function BusinessDetail({ id, initialBusiness = null }) {
                   {Number(business.reviewCount) > 0 && (
                     <div className="mt-2.5">
                       <StarRating rating={business.averageRating || 0} count={business.reviewCount || 0} size={16} />
+                    </div>
+                  )}
+
+                  {(business.phone || business.whatsapp) && (
+                    <div className="flex flex-wrap gap-2 mt-4 lg:hidden">
+                      {business.phone && (
+                        <a
+                          href={`tel:${business.phone}`}
+                          className="flex-1 min-w-[120px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors"
+                        >
+                          <Phone size={16} />
+                          <span>Call</span>
+                        </a>
+                      )}
+                      {business.whatsapp && (
+                        <a
+                          href={`https://wa.me/${business.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(
+                            `Hi, I found ${decodedTitle} on BizPrimeHub and would like to inquire about your services.`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex-1 min-w-[120px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-500 hover:bg-emerald-600 transition-colors"
+                        >
+                          <WhatsAppIcon size={16} />
+                          <span>WhatsApp</span>
+                        </a>
+                      )}
                     </div>
                   )}
                 </div>
@@ -564,6 +633,8 @@ export default function BusinessDetail({ id, initialBusiness = null }) {
                               alt={reviewerName}
                               width={36}
                               height={36}
+                              loading="lazy"
+                              sizes="36px"
                               className="rounded-full object-cover shrink-0"
                             />
                             <div>

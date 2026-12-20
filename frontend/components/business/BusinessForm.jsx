@@ -290,10 +290,10 @@ export default function BusinessForm({
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
-  // Authentication check
+  // Authentication check (edit mode keeps redirect; add mode shows a clear prompt instead)
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) router.push('/login');
-  }, [authLoading, isAuthenticated, router]);
+    if (!authLoading && !isAuthenticated && isEdit) router.push('/login');
+  }, [authLoading, isAuthenticated, isEdit, router]);
 
   // Load public payment settings
   useEffect(() => {
@@ -797,6 +797,45 @@ export default function BusinessForm({
       setLoading(false);
     }
   };
+
+  // Show clear sign-in/register prompt on /add-business when logged out (no silent flash-redirect)
+  if (!isEdit && authLoading) {
+    return (
+      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-8 max-w-xl mx-auto text-center my-6">
+        <p className="text-sm text-slate-600">Checking your account status...</p>
+      </div>
+    );
+  }
+
+  if (!isEdit && !isAuthenticated) {
+    return (
+      <div className="bg-white rounded-3xl border border-blue-200/90 shadow-sm p-6 sm:p-8 max-w-xl mx-auto text-center my-6">
+        <div className="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-4 border border-blue-200 shadow-xs">
+          <Building2 size={32} />
+        </div>
+        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">
+          Sign In to Add Your Business
+        </h2>
+        <p className="text-sm text-slate-600 mb-6 leading-relaxed max-w-md mx-auto">
+          Please sign in or create a free BizPrimeHub account to add your business listing. Your listing will be reviewed before going live.
+        </p>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <Link
+            href="/login"
+            className="btn-primary w-full sm:w-auto px-6 h-11 justify-center font-bold shadow-md"
+          >
+            Sign In
+          </Link>
+          <Link
+            href="/register"
+            className="btn-secondary w-full sm:w-auto px-6 h-11 justify-center font-semibold"
+          >
+            Create Free Account
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   // If user is logged in but unverified (and not an admin), show verification banner instead of form
   if (

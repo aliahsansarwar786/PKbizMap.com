@@ -135,12 +135,6 @@ export default async function CountryLandingPage({ params }: CountryPageProps) {
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Businesses',
-        item: 'https://www.bizprimehub.com/businesses',
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
         name: country,
         item: canonicalUrl,
       },
@@ -162,10 +156,6 @@ export default async function CountryLandingPage({ params }: CountryPageProps) {
             <nav className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-4" aria-label="Breadcrumb">
               <Link href="/" className="hover:text-blue-600 transition-colors">
                 Home
-              </Link>
-              <span>/</span>
-              <Link href="/businesses" className="hover:text-blue-600 transition-colors">
-                Businesses
               </Link>
               <span>/</span>
               <span className="text-slate-900 font-semibold">{country}</span>

@@ -1,5 +1,6 @@
 // @ts-check
 import Link from 'next/link';
+import Image from 'next/image';
 import { Mail, Phone, MapPin, Heart, ArrowRight } from 'lucide-react';
 import { CATEGORIES } from '@/data/categories';
 import { getCategorySlug } from '@/lib/slugify';
@@ -38,7 +39,7 @@ export default function Footer() {
           <div className="lg:col-span-4">
             <Link href="/" className="flex items-center gap-3 mb-6 inline-flex !text-white">
               <div className="w-16 h-16 bg-white rounded-xl p-1.5 shadow-md flex items-center justify-center ring-2 ring-white/5 shrink-0">
-                <img src="/logo-transparent.png" alt="BizPrimeHub" className="w-full h-full object-contain scale-110 contrast-125 saturate-[1.3] drop-shadow-sm" />
+                <Image src="/logo-transparent.png" alt="BizPrimeHub" width={64} height={64} loading="lazy" className="w-full h-full object-contain scale-110 contrast-125 saturate-[1.3] drop-shadow-sm" />
               </div>
               <span className="text-2xl font-bold tracking-tight !text-white">BizPrimeHub</span>
             </Link>
@@ -82,11 +83,8 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Spacer */}
-          <div className="hidden lg:block lg:col-span-1"></div>
-
           {/* Quick Links */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
             <h4 className="!text-white font-semibold mb-6 tracking-wide uppercase text-sm border-b border-slate-800 pb-2 w-max">Company</h4>
             <ul className="space-y-3 text-sm font-medium">
               {[
@@ -107,8 +105,30 @@ export default function Footer() {
             </ul>
           </div>
 
+          {/* Top Cities (Pakistan, UAE & USA) */}
+          <div className="lg:col-span-3">
+            <h4 className="!text-white font-semibold mb-6 tracking-wide uppercase text-sm border-b border-slate-800 pb-2 w-max">Top Cities</h4>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm font-medium">
+              {[
+                { href: '/cities/pakistan/lahore', label: 'Lahore' },
+                { href: '/cities/pakistan/karachi', label: 'Karachi' },
+                { href: '/cities/pakistan/islamabad', label: 'Islamabad' },
+                { href: '/cities/pakistan/multan', label: 'Multan' },
+                { href: '/cities/pakistan/rawalpindi', label: 'Rawalpindi' },
+                { href: '/cities/pakistan/faisalabad', label: 'Faisalabad' },
+                { href: '/cities/uae/dubai', label: 'Dubai' },
+                { href: '/cities/usa/new-york', label: 'New York' },
+              ].map((city) => (
+                <Link key={city.href} href={city.href} className="!text-slate-300 hover:!text-white transition-colors truncate pr-2 flex items-center gap-2 group">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500/0 group-hover:bg-blue-500 transition-colors shrink-0"></span>
+                  <span className="truncate">{city.label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
           {/* Categories */}
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <h4 className="!text-white font-semibold mb-6 tracking-wide uppercase text-sm border-b border-slate-800 pb-2 w-max">Popular Categories</h4>
             <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm font-medium">
               {CATEGORIES.slice(0, 8).map((cat) => (

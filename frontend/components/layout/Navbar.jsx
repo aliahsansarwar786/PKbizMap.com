@@ -24,6 +24,7 @@ import {
   Globe,
   Check,
   LayoutGrid,
+  Building2,
 } from 'lucide-react';
 
 // ── Lightweight, Self-Contained SVG Flag Badges (No external APIs, crisp on Windows) ──
@@ -354,6 +355,28 @@ export default function Navbar() {
               )}
             </div>
 
+            {/* Businesses */}
+            <Link
+              href="/businesses"
+              style={{
+                color: pathname.startsWith('/businesses') ? '#ffffff' : '#4b5563',
+                fontSize: '0.84rem',
+                fontWeight: 600,
+              }}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg whitespace-nowrap transition-all ${
+                pathname.startsWith('/businesses')
+                  ? 'bg-blue-600 hover:bg-blue-700 shadow-xs'
+                  : 'hover:bg-gray-100 hover:text-blue-600'
+              }`}
+            >
+              <Building2
+                size={15}
+                strokeWidth={pathname.startsWith('/businesses') ? 2.5 : 2}
+                className="shrink-0"
+              />
+              <span>Businesses</span>
+            </Link>
+
             {/* Categories */}
             <Link
               href="/categories"
@@ -636,6 +659,21 @@ export default function Navbar() {
                   </div>
                 )}
               </div>
+
+              {/* Businesses */}
+              <Link
+                href="/businesses"
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg transition-colors ${
+                  pathname.startsWith('/businesses')
+                    ? 'bg-blue-50 text-blue-600 font-semibold'
+                    : 'hover:bg-gray-50 text-gray-700'
+                }`}
+                style={{ fontSize: '0.875rem' }}
+              >
+                <Building2 size={16} />
+                <span>Businesses</span>
+              </Link>
 
               {/* Categories */}
               <Link

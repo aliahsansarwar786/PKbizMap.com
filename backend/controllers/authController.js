@@ -340,50 +340,42 @@ const verifyEmail = [
     const verifiedUserEmail = user.email;
     const verifiedUserName = user.name;
 
-    // Refresh session cookie with emailVerified = true and return response IMMEDIATELY
-    generateTokenAndSend(user, 200, res, 'Email verified successfully! Welcome to BizPrimeHub.');
+    // Send Welcome Email and owner alert BEFORE responding so Vercel does not freeze the function first.
+    // Both sends are non-fatal: email failure must never block email verification.
+    try {
+      const loginUrl = `${frontendUrl}/login`;
+      await sendEmail({
+        to: verifiedUserEmail,
+        subject: 'Welcome to BizPrimeHub!',
+        html: getWelcomeEmailHtml({ name: verifiedUserName, loginUrl }),
+      });
+    } catch (e) {
+      console.error('⚠️ [Auth:VerifyEmail] Error sending welcome email:', e.message);
+    }
 
-    // Fire-and-forget: dispatch welcome email and owner alert in background (non-blocking)
-    (async () => {
-      // Send Welcome Email upon successful verification
-      try {
-        const loginUrl = `${frontendUrl}/login`;
-        sendEmail({
-          to: verifiedUserEmail,
-          subject: 'Welcome to BizPrimeHub!',
-          html: getWelcomeEmailHtml({ name: verifiedUserName, loginUrl }),
-        }).catch((err) => {
-          console.error('⚠️ [Auth:VerifyEmail] Error sending welcome email:', err.message);
+    // Owner Notification: New user registered alert (triggered after email is verified)
+    try {
+      const settings = await PaymentSetting.getSettings();
+      const ownerEmail = settings?.ownerNotificationEmail?.trim();
+      const isOwnerNotificationsEnabled = settings?.ownerNotificationsEnabled !== false;
+
+      if (isOwnerNotificationsEnabled && ownerEmail) {
+        await sendEmail({
+          to: ownerEmail,
+          subject: `New user registered: ${String(verifiedUserName || '').replace(/[\r\n]+/g, ' ').trim()}`,
+          html: getNewUserNotificationHtml({
+            name: verifiedUserName,
+            email: verifiedUserEmail,
+            date: new Date().toUTCString(),
+          }),
         });
-      } catch (e) {
-        console.error('⚠️ [Auth:VerifyEmail] Unexpected error sending welcome email:', e.message);
       }
+    } catch (e) {
+      console.error('⚠️ [Auth:VerifyEmail] Error sending owner alert:', e.message);
+    }
 
-      // Owner Notification: New user registered alert (triggered after email is verified)
-      try {
-        const settings = await PaymentSetting.getSettings();
-        const ownerEmail = settings?.ownerNotificationEmail?.trim();
-        const isOwnerNotificationsEnabled = settings?.ownerNotificationsEnabled !== false;
-
-        if (isOwnerNotificationsEnabled && ownerEmail) {
-          sendEmail({
-            to: ownerEmail,
-            subject: `New user registered: ${String(verifiedUserName || '').replace(/[\r\n]+/g, ' ').trim()}`,
-            html: getNewUserNotificationHtml({
-              name: verifiedUserName,
-              email: verifiedUserEmail,
-              date: new Date().toUTCString(),
-            }),
-          }).catch((err) => {
-            console.error('⚠️ [Auth:VerifyEmail] Error sending owner alert:', err.message);
-          });
-        }
-      } catch (e) {
-        console.error('⚠️ [Auth:VerifyEmail] Unexpected error sending owner alert:', e.message);
-      }
-    })().catch((err) => {
-      console.error('⚠️ [Auth:VerifyEmail] Background email task error:', err.message);
-    });
+    // Refresh session cookie with emailVerified = true and return response
+    generateTokenAndSend(user, 200, res, 'Email verified successfully! Welcome to BizPrimeHub.');
   }),
 ];
 

@@ -65,6 +65,8 @@ export default function TopListingsMarquee() {
                     alt={`${decodedTitle} — ${biz.category || 'Business'}${biz.address?.city ? ` in ${biz.address.city}` : ''}`}
                     width={56}
                     height={56}
+                    loading="lazy"
+                    sizes="56px"
                     className="object-cover w-full h-full"
                   />
                 </div>

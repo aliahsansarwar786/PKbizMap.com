@@ -106,6 +106,7 @@ export default function BusinessCard({ business }) {
           src={firstImage || defaultImage}
           alt={`${decodedTitle} — ${business.category || 'Business'}${cityName ? ` in ${cityName}` : ''}`}
           fill
+          loading="lazy"
           className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />

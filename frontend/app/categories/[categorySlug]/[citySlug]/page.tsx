@@ -8,7 +8,9 @@ import HubPagination, { parseHubPage } from '@/components/business/HubPagination
 import { safeJsonLd } from '@/lib/safeJsonLd';
 import {
   getCategoryBySlug,
+  getCategorySlug,
   getCityBySlug,
+  getCitySlug,
   getCountrySlug,
 } from '@/lib/slugify';
 import {
@@ -135,6 +137,42 @@ export default async function CategoryCityComboPage({ params, searchParams }: Co
     : `Find verified ${categoryName} businesses in ${cityInfo.city}, ${cityInfo.country} on BizPrimeHub.`;
   const introParagraph = `${introPrefix} Find top-rated companies, contact numbers, addresses, and customer reviews.`;
 
+  const otherCategoriesInCity: { name: string; slug: string; count: number }[] = [];
+  const sameCategoryOtherCities: { city: string; country: string; citySlug: string; count: number }[] = [];
+  if (summary?.categoriesByCity) {
+    const countryCombos = summary.categoriesByCity[cityInfo.country] || {};
+    const thisCityCats =
+      countryCombos[cityInfo.city] ||
+      Object.entries(countryCombos).find(
+        ([k]) => k.toLowerCase() === cityInfo.city.toLowerCase()
+      )?.[1] ||
+      {};
+    for (const [catName, catCount] of Object.entries(thisCityCats)) {
+      const catSlug = getCategorySlug(catName);
+      if (catCount > 0 && catSlug !== categorySlug) {
+        otherCategoriesInCity.push({ name: catName, slug: catSlug, count: catCount });
+      }
+    }
+    otherCategoriesInCity.sort((a, b) => b.count - a.count);
+
+    for (const [cName, cityMap] of Object.entries(summary.categoriesByCity)) {
+      if (!cityMap) continue;
+      for (const [ciName, catMap] of Object.entries(cityMap)) {
+        const ciCount = catMap?.[categoryName] || 0;
+        const ciSlug = getCitySlug(ciName, cName as any);
+        if (ciCount > 0 && !(ciSlug === citySlug && cName === cityInfo.country)) {
+          sameCategoryOtherCities.push({
+            city: ciName,
+            country: cName,
+            citySlug: ciSlug,
+            count: ciCount,
+          });
+        }
+      }
+    }
+    sameCategoryOtherCities.sort((a, b) => b.count - a.count);
+  }
+
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -148,12 +186,18 @@ export default async function CategoryCityComboPage({ params, searchParams }: Co
       {
         '@type': 'ListItem',
         position: 2,
-        name: categoryName,
-        item: `https://www.bizprimehub.com/categories/${categorySlug}`,
+        name: cityInfo.country,
+        item: `https://www.bizprimehub.com/cities/${countrySlug}`,
       },
       {
         '@type': 'ListItem',
         position: 3,
+        name: cityInfo.city,
+        item: `https://www.bizprimehub.com/cities/${countrySlug}/${citySlug}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 4,
         name: `${categoryName} in ${cityInfo.city}`,
         item: canonicalUrl,
       },
@@ -189,16 +233,20 @@ export default async function CategoryCityComboPage({ params, searchParams }: Co
         <div className="bg-white border-b border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
             {/* Breadcrumb Navigation */}
-            <nav className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-4" aria-label="Breadcrumb">
+            <nav className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-500 mb-4" aria-label="Breadcrumb">
               <Link href="/" className="hover:text-blue-600 transition-colors">
                 Home
               </Link>
               <span>/</span>
-              <Link href={`/categories/${categorySlug}`} className="hover:text-blue-600 transition-colors">
-                {categoryName}
+              <Link href={`/cities/${countrySlug}`} className="hover:text-blue-600 transition-colors">
+                {cityInfo.country}
               </Link>
               <span>/</span>
-              <span className="text-slate-900 font-semibold">{cityInfo.city}</span>
+              <Link href={`/cities/${countrySlug}/${citySlug}`} className="hover:text-blue-600 transition-colors">
+                {cityInfo.city}
+              </Link>
+              <span>/</span>
+              <span className="text-slate-900 font-semibold">{categoryName} in {cityInfo.city}</span>
             </nav>
 
             <h1 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#1f2937' }}>
@@ -270,8 +318,49 @@ export default async function CategoryCityComboPage({ params, searchParams }: Co
             </div>
           )}
 
+          {/* Sibling Combo Links (only where count > 0) */}
+          {otherCategoriesInCity.length > 0 && (
+            <section className="mt-14 pt-8 border-t border-slate-200">
+              <h2 className="text-lg font-bold text-slate-900 mb-4">
+                Other Categories in {cityInfo.city}
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {otherCategoriesInCity.map((item) => (
+                  <Link
+                    key={item.slug}
+                    href={`/categories/${item.slug}/${citySlug}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-blue-50 hover:text-blue-700 border border-slate-200 transition-colors"
+                  >
+                    <span>{item.name}</span>
+                    <span className="text-[11px] text-slate-400">({item.count})</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {sameCategoryOtherCities.length > 0 && (
+            <section className="mt-10 pt-8 border-t border-slate-200">
+              <h2 className="text-lg font-bold text-slate-900 mb-4">
+                {categoryName} in Other Cities
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {sameCategoryOtherCities.slice(0, 18).map((item) => (
+                  <Link
+                    key={`${item.country}-${item.citySlug}`}
+                    href={`/categories/${categorySlug}/${item.citySlug}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-blue-50 hover:text-blue-700 border border-slate-200 transition-colors"
+                  >
+                    <span>{item.city}</span>
+                    <span className="text-[11px] text-slate-400">({item.count})</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Quick links footer for combo page */}
-          <section className="mt-14 pt-8 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+          <section className="mt-10 pt-8 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
             <Link
               href={`/categories/${categorySlug}`}
               className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-800"

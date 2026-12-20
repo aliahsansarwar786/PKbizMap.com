@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { businessAPI } from '@/lib/api';
 import { COUNTRIES, getCities } from '@/data/locations';
@@ -313,14 +314,18 @@ export default function BrowseSection({
     return filteredCities.slice(0, 12); // Initial top 12 cities
   }, [filteredCities, citySearch, showAllCities]);
 
-  // Filtered categories based on category search in Level 3
+  // Filtered categories based on category search in Level 3 (hide 0-business categories on homepage)
   const filteredCategories = useMemo(() => {
-    if (!categorySearch.trim()) return CATEGORIES_LIST;
+    const baseList =
+      isHomePage && internalSummary
+        ? CATEGORIES_LIST.filter((c) => getCategoryCount(c.name) > 0)
+        : CATEGORIES_LIST;
+    if (!categorySearch.trim()) return baseList;
     const q = categorySearch.trim().toLowerCase();
-    return CATEGORIES_LIST.filter(
+    return baseList.filter(
       (c) => c.name.toLowerCase().includes(q) || c.description.toLowerCase().includes(q)
     );
-  }, [categorySearch]);
+  }, [categorySearch, isHomePage, internalSummary, effectiveCountry, effectiveCity]);
 
   // Handlers
   const handleCountrySelect = (countryName) => {
@@ -505,6 +510,7 @@ export default function BrowseSection({
                       alt={info.name}
                       width={100}
                       height={100}
+                      sizes="(max-width: 640px) 80px, 100px"
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.onerror = null;
@@ -656,6 +662,7 @@ export default function BrowseSection({
                         alt={cityName}
                         width={100}
                         height={100}
+                        sizes="(max-width: 640px) 80px, 100px"
                         loading="lazy"
                         onError={(e) => {
                           e.currentTarget.onerror = (ev) => {
@@ -853,19 +860,13 @@ export default function BrowseSection({
               {filteredCategories.map((cat) => {
                 const count = getCategoryCount(cat.name);
                 const isSelected = selectedCategory === cat.name;
-
-                return (
-                  <button
-                    key={cat.name}
-                    type="button"
-                    onClick={() => handleCategoryClick(cat.name)}
-                    className={`flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border transition-all duration-200 text-left w-full group cursor-pointer bg-white ${
-                      isSelected
-                        ? 'border-indigo-600 ring-2 ring-indigo-500/30 bg-indigo-50/20 shadow-sm'
-                        : 'border-slate-200/90 shadow-xs hover:shadow-md hover:border-indigo-400 hover:-translate-y-0.5'
-                    }`}
-                    aria-label={`Select category ${cat.name} in ${effectiveCity}`}
-                  >
+                const cardClass = `flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-xl border transition-all duration-200 text-left w-full group cursor-pointer bg-white ${
+                  isSelected
+                    ? 'border-indigo-600 ring-2 ring-indigo-500/30 bg-indigo-50/20 shadow-sm'
+                    : 'border-slate-200/90 shadow-xs hover:shadow-md hover:border-indigo-400 hover:-translate-y-0.5'
+                }`;
+                const cardInner = (
+                  <>
                     {/* Left: 80x80px mobile / 100x100px sm rounded image */}
                     <div className="w-20 h-20 min-w-[80px] min-h-[80px] sm:w-[100px] sm:h-[100px] sm:min-w-[100px] sm:min-h-[100px] rounded-[10px] overflow-hidden relative shrink-0 bg-slate-100 border border-slate-100 shadow-xs">
                       <Image
@@ -873,6 +874,7 @@ export default function BrowseSection({
                         alt={cat.name}
                         width={100}
                         height={100}
+                        sizes="(max-width: 640px) 80px, 100px"
                         loading="lazy"
                         onError={(e) => {
                           e.currentTarget.onerror = null;
@@ -911,6 +913,35 @@ export default function BrowseSection({
                         </span>
                       </div>
                     </div>
+                  </>
+                );
+
+                if (isHomePage) {
+                  const catSlug = getCategorySlug(cat.name);
+                  const href = effectiveCity
+                    ? `/categories/${catSlug}/${getCitySlug(effectiveCity, effectiveCountry)}`
+                    : `/categories/${catSlug}`;
+                  return (
+                    <Link
+                      key={cat.name}
+                      href={href}
+                      className={cardClass}
+                      aria-label={`View ${cat.name} in ${effectiveCity || effectiveCountry}`}
+                    >
+                      {cardInner}
+                    </Link>
+                  );
+                }
+
+                return (
+                  <button
+                    key={cat.name}
+                    type="button"
+                    onClick={() => handleCategoryClick(cat.name)}
+                    className={cardClass}
+                    aria-label={`Select category ${cat.name} in ${effectiveCity}`}
+                  >
+                    {cardInner}
                   </button>
                 );
               })}

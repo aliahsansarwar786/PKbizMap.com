@@ -19,6 +19,9 @@ const getTransporter = () => {
       host: 'smtp.gmail.com',
       port: 465,
       secure: true, // Port 465 uses SSL/TLS
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
       auth: {
         user,
         pass,
