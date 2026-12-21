@@ -256,9 +256,9 @@ export default async function HomePage() {
       />
       <Navbar />
       <main>
-        {/* ── Hero Section + Elevated Search ─────────────────────────────── */}
+        {/* ── Hero Section + Search (Above the Fold on Desktop & Mobile) ── */}
         <section
-          className="relative w-full overflow-hidden flex flex-col lg:block bg-gradient-to-br from-[#e0f2fe] to-[#bae6fd]"
+          className="relative w-full overflow-hidden bg-gradient-to-br from-[#e0f2fe] to-[#bae6fd]"
           aria-labelledby="hero-heading"
         >
           {/* Desktop Background Image (Hidden on mobile/tablet) */}
@@ -271,18 +271,18 @@ export default async function HomePage() {
               backgroundRepeat: 'no-repeat',
             }}
           ></div>
-          {/* Soft readability overlay on desktop so dark heading stays crisp */}
+          {/* Soft readability overlay on desktop so heading, subtitle, and search stay crisp */}
           <div
             className="hidden lg:block absolute inset-0 w-full h-full"
             style={{
               background:
-                'linear-gradient(90deg, rgba(240, 249, 255, 0.96) 0%, rgba(224, 242, 254, 0.86) 44%, rgba(224, 242, 254, 0.18) 100%)',
+                'linear-gradient(90deg, rgba(240, 249, 255, 0.95) 0%, rgba(224, 242, 254, 0.84) 46%, rgba(224, 242, 254, 0.22) 100%)',
             }}
           ></div>
 
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-10 sm:pt-16 lg:pt-28 pb-6 lg:pb-28">
-            <div className="w-full lg:w-[60%] lg:pr-8">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full mb-5 sm:mb-6 shadow-sm bg-white/80 backdrop-blur-sm border border-blue-200">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-6 sm:pt-8 lg:pt-10 pb-5 sm:pb-6 lg:pb-10">
+            <div className="w-full lg:w-[68%] lg:pr-6 mb-4 sm:mb-5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full mb-3 shadow-sm bg-white/80 backdrop-blur-sm border border-blue-200">
                 <CheckCircle2 size={14} className="text-blue-600" />
                 <span className="text-[0.8125rem] font-semibold text-blue-900">
                   Join our growing local business community
@@ -291,25 +291,22 @@ export default async function HomePage() {
 
               <h1
                 id="hero-heading"
-                className="text-3xl sm:text-5xl lg:text-[4rem] font-extrabold text-slate-900 mb-4 sm:mb-5 leading-[1.1] tracking-tight"
+                className="text-3xl sm:text-4xl lg:text-[3.25rem] font-extrabold text-slate-900 mb-2.5 sm:mb-3 leading-[1.1] tracking-tight"
               >
-                BizPrimeHub: Free Business Directory Pakistan, UAE &amp; the USA
+                Free Business Directory
               </h1>
 
-              <p className="text-base sm:text-xl text-slate-700 mb-2 sm:mb-6 lg:mb-8 leading-relaxed font-medium max-w-xl">
+              <p className="text-sm sm:text-lg text-slate-700 leading-relaxed font-medium max-w-2xl">
                 The business listing directory for Pakistan, the UAE and the USA — list your business today and get found by customers near you.
               </p>
             </div>
+
+            <div className="w-full max-w-5xl">
+              <HeroSearch categories={CATEGORIES.map(c => ({ name: c.name })) as any} />
+            </div>
           </div>
-        </section>
 
-        {/* ── Search (directly under subtitle on mobile, elevated on desktop) + Mobile Hero Image ── */}
-        <div className="flex flex-col">
-          <section className="relative z-20 px-4 pt-4 pb-6 lg:pt-0 lg:pb-0 lg:-mt-16 max-w-5xl w-full mx-auto lg:mb-12 bg-gradient-to-b from-[#bae6fd]/45 to-white lg:bg-none">
-            <HeroSearch categories={CATEGORIES.map(c => ({ name: c.name })) as any} />
-          </section>
-
-          {/* Mobile Image (Visible only on mobile/tablet, directly below search) */}
+          {/* Mobile Image (Visible only on mobile/tablet, compact directly below search) */}
           <div className="w-full lg:hidden relative">
             <Image
               src="/bizprimehub-hero.webp"
@@ -318,10 +315,10 @@ export default async function HomePage() {
               height={900}
               priority
               sizes="(max-width: 1024px) 100vw, 1600px"
-              className="w-full h-auto object-cover"
+              className="w-full h-44 sm:h-56 object-cover object-center"
             />
           </div>
-        </div>
+        </section>
 
         {/* ── Stats ──────────────────────────────────────────────────────── */}
         <section style={{ background: '#ffffff', borderBottom: '1px solid #f3f4f6', padding: '2rem 0' }}>
