@@ -52,23 +52,31 @@ export default function TopListingsMarquee() {
         >
           {businesses.map((biz, idx) => {
             const decodedTitle = decodeHtmlEntities(biz.title);
-            const img = biz.images?.[0]?.url || `https://ui-avatars.com/api/?name=${encodeURIComponent(decodedTitle)}&background=2563eb&color=fff`;
+            const img = biz.images?.[0]?.url;
+            const initial =
+              (decodedTitle || '').trim().replace(/^[^a-zA-Z0-9]+/, '').charAt(0).toUpperCase() || 'B';
             return (
               <Link 
                 key={`${biz._id}-${idx}`}
                 href={`/businesses/${biz.slug || biz._id}`}
                 className="flex items-center gap-3 p-3 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md transition-shadow min-w-[300px]"
               >
-                <div className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0" style={{ background: '#f3f4f6' }}>
-                  <Image
-                    src={img}
-                    alt={`${decodedTitle} — ${biz.category || 'Business'}${biz.address?.city ? ` in ${biz.address.city}` : ''}`}
-                    width={56}
-                    height={56}
-                    loading="lazy"
-                    sizes="56px"
-                    className="object-cover w-full h-full"
-                  />
+                <div className="w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 bg-slate-50 border border-slate-100 p-1.5 flex items-center justify-center">
+                  {img ? (
+                    <Image
+                      src={img}
+                      alt={`${decodedTitle} — ${biz.category || 'Business'}${biz.address?.city ? ` in ${biz.address.city}` : ''}`}
+                      width={44}
+                      height={44}
+                      loading="lazy"
+                      sizes="44px"
+                      className="object-contain w-full h-full"
+                    />
+                  ) : (
+                    <span className="text-lg font-extrabold text-blue-700 select-none" aria-hidden="true">
+                      {initial}
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-col overflow-hidden text-left">
                   <h3 className="font-semibold text-gray-800 text-sm truncate">{decodedTitle}</h3>

@@ -267,7 +267,7 @@ export default async function HomePage() {
             style={{
               backgroundImage: 'url("/bizprimehub-hero.webp")',
               backgroundSize: 'cover',
-              backgroundPosition: 'right center',
+              backgroundPosition: 'center 35%',
               backgroundRepeat: 'no-repeat',
             }}
           ></div>
@@ -276,11 +276,11 @@ export default async function HomePage() {
             className="hidden lg:block absolute inset-0 w-full h-full"
             style={{
               background:
-                'linear-gradient(90deg, rgba(240, 249, 255, 0.95) 0%, rgba(224, 242, 254, 0.84) 46%, rgba(224, 242, 254, 0.22) 100%)',
+                'linear-gradient(90deg, rgba(240, 249, 255, 0.90) 0%, rgba(224, 242, 254, 0.66) 38%, rgba(224, 242, 254, 0.14) 72%, rgba(224, 242, 254, 0.0) 100%)',
             }}
           ></div>
 
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-6 sm:pt-8 lg:pt-10 pb-5 sm:pb-6 lg:pb-10">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-6 sm:pt-8 lg:pt-12 pb-5 sm:pb-6 lg:pb-20 lg:min-h-[510px] lg:flex lg:flex-col lg:justify-center">
             <div className="w-full lg:w-[68%] lg:pr-6 mb-4 sm:mb-5">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full mb-3 shadow-sm bg-white/80 backdrop-blur-sm border border-blue-200">
                 <CheckCircle2 size={14} className="text-blue-600" />
@@ -311,11 +311,11 @@ export default async function HomePage() {
             <Image
               src="/bizprimehub-hero.webp"
               alt="Businesses connected on BizPrimeHub in Pakistan, UAE and USA"
-              width={1600}
-              height={900}
+              width={2000}
+              height={1125}
               priority
-              sizes="(max-width: 1024px) 100vw, 1600px"
-              className="w-full h-44 sm:h-56 object-cover object-center"
+              sizes="(max-width: 1024px) 100vw, 2000px"
+              className="w-full h-52 sm:h-64 object-cover object-center"
             />
           </div>
         </section>

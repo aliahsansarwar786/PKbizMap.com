@@ -17,12 +17,12 @@ import { CATEGORY_NAMES as CATEGORIES } from '@/data/categories';
 function SkeletonCard() {
   return (
     <div className="card overflow-hidden">
-      <div className="skeleton" style={{ height: 180 }} />
-      <div className="p-4 space-y-3">
-        <div className="skeleton h-4 rounded" style={{ width: '70%' }} />
-        <div className="skeleton h-3 rounded" style={{ width: '40%' }} />
-        <div className="skeleton h-3 rounded" style={{ width: '55%' }} />
-        <div className="skeleton h-3 rounded" style={{ width: '85%' }} />
+      <div className="skeleton" style={{ height: 128 }} />
+      <div className="p-3 sm:p-3.5 space-y-2">
+        <div className="skeleton h-3.5 rounded" style={{ width: '55%' }} />
+        <div className="skeleton h-4 rounded" style={{ width: '75%' }} />
+        <div className="skeleton h-3 rounded" style={{ width: '45%' }} />
+        <div className="skeleton h-3 rounded" style={{ width: '90%' }} />
         <div className="skeleton h-9 rounded mt-2" />
       </div>
     </div>
