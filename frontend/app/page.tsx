@@ -258,29 +258,30 @@ export default async function HomePage() {
       <main>
         {/* ── Hero Section + Search (Above the Fold on Desktop & Mobile) ── */}
         <section
-          className="relative w-full overflow-hidden bg-gradient-to-br from-[#e0f2fe] to-[#bae6fd]"
+          className="relative w-full overflow-hidden bg-gradient-to-br from-[#e0f2fe] to-[#bae6fd] lg:min-h-[540px] lg:flex lg:items-center"
           aria-labelledby="hero-heading"
         >
-          {/* Desktop Background Image (Hidden on mobile/tablet) */}
-          <div
-            className="hidden lg:block absolute inset-0 w-full h-full"
-            style={{
-              backgroundImage: 'url("/bizprimehub-hero.webp")',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center 35%',
-              backgroundRepeat: 'no-repeat',
-            }}
-          ></div>
+          {/* Desktop Panoramic Hero Image (Full scene visible, uncropped at edges) */}
+          <div className="hidden lg:block absolute inset-0 w-full h-full">
+            <Image
+              src="/bizprimehub-hero.webp"
+              alt="Businesses connected on BizPrimeHub in Pakistan, UAE and USA"
+              fill
+              priority
+              sizes="100vw"
+              className="object-contain object-center"
+            />
+          </div>
           {/* Soft readability overlay on desktop so heading, subtitle, and search stay crisp */}
           <div
-            className="hidden lg:block absolute inset-0 w-full h-full"
+            className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none"
             style={{
               background:
-                'linear-gradient(90deg, rgba(240, 249, 255, 0.90) 0%, rgba(224, 242, 254, 0.66) 38%, rgba(224, 242, 254, 0.14) 72%, rgba(224, 242, 254, 0.0) 100%)',
+                'linear-gradient(90deg, rgba(240, 249, 255, 0.88) 0%, rgba(224, 242, 254, 0.58) 36%, rgba(224, 242, 254, 0.08) 65%, rgba(224, 242, 254, 0) 100%)',
             }}
           ></div>
 
-          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-6 sm:pt-8 lg:pt-12 pb-5 sm:pb-6 lg:pb-20 lg:min-h-[510px] lg:flex lg:flex-col lg:justify-center">
+          <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-6 sm:pt-8 lg:pt-12 pb-5 sm:pb-6 lg:pb-16">
             <div className="w-full lg:w-[68%] lg:pr-6 mb-4 sm:mb-5">
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full mb-3 shadow-sm bg-white/80 backdrop-blur-sm border border-blue-200">
                 <CheckCircle2 size={14} className="text-blue-600" />
@@ -306,16 +307,16 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Mobile Image (Visible only on mobile/tablet, compact directly below search) */}
-          <div className="w-full lg:hidden relative">
+          {/* Mobile Image (Visible only on mobile/tablet, full panoramic scene uncropped) */}
+          <div className="w-full lg:hidden relative bg-[#e0f2fe]">
             <Image
               src="/bizprimehub-hero.webp"
               alt="Businesses connected on BizPrimeHub in Pakistan, UAE and USA"
-              width={2000}
-              height={1125}
+              width={1920}
+              height={800}
               priority
-              sizes="(max-width: 1024px) 100vw, 2000px"
-              className="w-full h-52 sm:h-64 object-cover object-center"
+              sizes="100vw"
+              className="w-full h-auto block"
             />
           </div>
         </section>

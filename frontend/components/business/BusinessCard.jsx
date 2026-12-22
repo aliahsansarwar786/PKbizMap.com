@@ -103,7 +103,7 @@ export default function BusinessCard({ business }) {
       {/* Fixed-size Logo Box: reserves height before load (no CLS), object-contain, never cropped */}
       <Link
         href={detailUrl}
-        className="relative w-full h-[128px] shrink-0 overflow-hidden bg-slate-50 border-b border-slate-100 p-3 flex items-center justify-center"
+        className="relative w-full h-[112px] shrink-0 overflow-hidden bg-slate-50 border-b border-slate-100 p-2.5 flex items-center justify-center"
         aria-label={`View ${decodedTitle}`}
       >
         {firstImage && !imgError ? (
@@ -120,7 +120,7 @@ export default function BusinessCard({ business }) {
           </div>
         ) : (
           <div
-            className="w-16 h-16 rounded-2xl bg-blue-100 text-blue-700 border border-blue-200/70 flex items-center justify-center text-2xl font-extrabold select-none"
+            className="w-14 h-14 rounded-xl bg-blue-100 text-blue-700 border border-blue-200/70 flex items-center justify-center text-xl font-extrabold select-none"
             aria-hidden="true"
           >
             {initialLetter}
@@ -129,11 +129,11 @@ export default function BusinessCard({ business }) {
       </Link>
 
       {/* Content Section */}
-      <div className="flex flex-col flex-1 p-3 sm:p-3.5 min-w-0">
+      <div className="flex flex-col flex-1 p-2.5 sm:p-3 min-w-0">
 
         {/* Pill badges: CATEGORY pill + CITY pill */}
         {(business.category || cityName) && (
-          <div className="flex flex-wrap items-center gap-1 mb-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-1 mb-1 min-w-0">
             {business.category && (
               <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-blue-600 text-white max-w-full truncate">
                 {business.category}
@@ -149,7 +149,7 @@ export default function BusinessCard({ business }) {
 
         {/* Title & Badge */}
         <div className="flex items-start justify-between gap-2 mb-1 min-w-0">
-          <h2 className="font-bold text-[15px] sm:text-base text-slate-900 leading-snug line-clamp-1 group-hover:text-blue-600 transition-colors min-w-0">
+          <h2 className="font-bold text-[15px] text-slate-900 leading-snug line-clamp-1 group-hover:text-blue-600 transition-colors min-w-0">
             <Link href={detailUrl} className="hover:text-blue-600 transition-colors">
               {decodedTitle}
             </Link>
@@ -158,7 +158,7 @@ export default function BusinessCard({ business }) {
         </div>
 
         {/* Location */}
-        <div className="flex items-center gap-1 text-slate-500 mb-1.5 min-w-0">
+        <div className="flex items-center gap-1 text-slate-500 mb-1 min-w-0">
           <MapPin size={12} className="shrink-0 text-slate-400" />
           <span className="text-xs font-medium truncate">
             {[cityName, countryName].filter(Boolean).join(', ') || 'Location not specified'}
@@ -167,25 +167,25 @@ export default function BusinessCard({ business }) {
 
         {/* Rating row: 5 stars + "{rating} ({reviewCount} reviews)" */}
         {Number(reviewCount) > 0 && (
-          <div className="mb-1.5">
+          <div className="mb-1">
             <StarRating rating={rating} count={reviewCount} size={12} />
           </div>
         )}
 
         {/* Description */}
-        <p className="text-xs text-slate-500 leading-relaxed line-clamp-2 mb-2.5 flex-1">
+        <p className="text-xs text-slate-500 leading-relaxed line-clamp-2 mb-2 flex-1">
           {decodedDescription || 'No description available for this business.'}
         </p>
 
         {/* Action Buttons: WhatsApp / Call / View Details */}
-        <div className="mt-auto pt-2.5 border-t border-slate-100 flex flex-col gap-1.5">
+        <div className="mt-auto pt-2 border-t border-slate-100 flex flex-col gap-1.5">
           <div className="grid grid-cols-2 gap-1.5">
             {/* WhatsApp button */}
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/80 hover:border-emerald-600 transition-colors duration-200 min-h-[38px]"
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200/80 hover:border-emerald-600 transition-colors duration-200 min-h-[36px]"
               aria-label={`Chat on WhatsApp with ${decodedTitle}`}
             >
               <WhatsAppIcon size={13} />
@@ -196,7 +196,7 @@ export default function BusinessCard({ business }) {
             {phoneHref ? (
               <a
                 href={phoneHref}
-                className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200/80 hover:border-blue-600 transition-colors duration-200 min-h-[38px]"
+                className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200/80 hover:border-blue-600 transition-colors duration-200 min-h-[36px]"
                 aria-label={`Call ${decodedTitle}`}
               >
                 <Phone size={12} />
@@ -206,7 +206,7 @@ export default function BusinessCard({ business }) {
               <button
                 type="button"
                 disabled
-                className="inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed select-none min-h-[38px]"
+                className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed select-none min-h-[36px]"
                 title="No phone number available"
                 aria-label="No phone number available"
               >
@@ -219,7 +219,7 @@ export default function BusinessCard({ business }) {
           {/* View Details button */}
           <Link
             href={detailUrl}
-            className="flex items-center justify-between w-full px-3 py-1.5 bg-slate-50 hover:bg-slate-900 text-slate-700 hover:text-white rounded-lg text-xs font-semibold transition-colors duration-200 group/btn min-h-[36px]"
+            className="flex items-center justify-between w-full px-3 py-1.5 bg-slate-50 hover:bg-slate-900 text-slate-700 hover:text-white rounded-lg text-xs font-semibold transition-colors duration-200 group/btn min-h-[32px]"
           >
             <span>View Details</span>
             <div className="w-5 h-5 rounded-full bg-white shadow-xs flex items-center justify-center group-hover/btn:bg-slate-800 transition-colors">
